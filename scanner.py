@@ -21,18 +21,19 @@ def clean_version(service, version):
 
 def search_cve(service, version):
     keyword = clean_version(service, version)
-    if not keyword or service in ["tcpwrapped", "unknown"]:
+    if not keyword or service in ["tcpwrapped", "unknown", "filtered"]:
         return []
+        
     url = f"https://services.nvd.nist.gov/rest/json/cves/2.0?keywordSearch={keyword}"
     try:
         response = requests.get(url, timeout=15)
         response.raise_for_status()
         data = response.json()
         cves = []
-        for item in data.get("vulnerabilities", [])[:5]: 
+        for item in data.get("vulnerabilities", [])[:3]: # On prend les 3 premières
             cve_id = item["cve"]["id"]
             desc = next((d["value"] for d in item["cve"]["descriptions"] if d["lang"] == "en"), "")
-            cves.append(f"- {cve_id}: {desc[:200]}...")
+            cves.append(f"{cve_id}: {desc[:150]}...")
         return cves
     except Exception:
         return []
@@ -46,22 +47,35 @@ def extract_services(scan_output):
                 services.append((parts[0], parts[2], " ".join(parts[3:])))
     return services
 
-def analyze_with_ai(scan_result, cve_data):
-    cve_text = "\n".join(cve_data) if cve_data else "Aucune CVE trouvée."
-    
-    prompt = f"""
-    Tu es Cerberus, un expert en cybersécurité. 
-    Voici le résultat d'un scan Nmap et les vulnérabilités (CVE) RÉELLES trouvées.
-    
-    Scan :
-    {scan_result}
-    
-    CVE :
-    {cve_text}
+def analyze_with_ai(scan_result, mapped_cves):
+    # On transforme le dictionnaire de CVE en texte lisible pour l'IA
+    cve_context = ""
+    for service, cves in mapped_cves.items():
+        cve_context += f"\nService : {service}\n"
+        if cves:
+            cve_context += "CVE trouvées :\n" + "\n".join([f"- {cve}" for cve in cves]) + "\n"
+        else:
+            cve_context += "CVE trouvées : Aucune.\n"
 
-    Rédige un rapport professionnel concis listant les services, les CVE et des recommandations. 
-    Cite UNIQUEMENT les CVE fournies.
+    prompt = f"""
+    Tu es Cerberus Guardian, un expert en cybersécurité.
+    Voici le résultat d'un scan Nmap :
+    {scan_result}
+
+    Voici les vulnérabilités (CVE) trouvées pour CHAQUE service :
+    {cve_context}
+
+    ⚠️ RÈGLES STRICTES ⚠️ :
+    1. Ne confonds pas les services. Une CVE trouvée pour Apache ne doit pas être attribuée à SSH.
+    2. Si un service n'a pas de CVE dans la liste, dis "Aucune faille connue répertoriée" pour ce service.
+    3. Pour chaque faille, donne la commande exacte de remédiation (ex: `sudo apt update`).
+
+    Rédige un rapport structuré avec ce format :
+    ### 🚨 [Nom du service] (Port [X])
+    - **Faille** : ...
+    - **Solution** : ...
     """
+
     payload = {"model": MODEL, "prompt": prompt, "stream": False}
     try:
         response = requests.post(OLLAMA_URL, json=payload, timeout=180)
@@ -71,17 +85,18 @@ def analyze_with_ai(scan_result, cve_data):
         return f"Erreur IA : {e}"
 
 def perform_full_scan(target: str) -> dict:
-    """Fonction principale appelée par l'API."""
     scan_output = run_nmap(target)
     if "Erreur" in scan_output:
         return {"status": "error", "message": scan_output}
         
     services = extract_services(scan_output)
-    all_cves = []
+    
+    # 📦 NOUVEAU : On crée un dictionnaire pour lier Service -> CVE
+    mapped_cves = {}
     for port, service, version in services:
+        service_name = f"{service} ({version})"
         cves = search_cve(service, version)
-        if cves:
-            all_cves.extend(cves)
+        mapped_cves[service_name] = cves
             
-    report = analyze_with_ai(scan_output, all_cves)
+    report = analyze_with_ai(scan_output, mapped_cves)
     return {"status": "success", "target": target, "report": report, "raw_nmap": scan_output}
