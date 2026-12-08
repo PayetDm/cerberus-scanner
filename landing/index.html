@@ -3,60 +3,202 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cerberus Guardian | Cybersécurité IA</title>
+    <title>Cerberus Guardian | Cybersécurité Nouvelle Génération</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Importation d'une police moderne (Google Fonts) -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Librairie pour convertir le Markdown en HTML -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-    <!-- Effets de lumière en arrière-plan (Liquid Glass) -->
-    <div class="glow-effect glow-red"></div>
-    <div class="glow-effect glow-blue"></div>
+    <!-- Étoiles de fond (effet cosmique) -->
+    <div class="stars"></div>
 
-    <!-- Barre de navigation -->
-    <header class="navbar">
-        <div class="logo">🐕 Cerberus <span>Guardian</span></div>
-        <nav>
-            <a href="#">Fonctionnalités</a>
-            <a href="#">Tarifs</a>
-            <a href="http://localhost:8501" class="btn-login">Accéder au Dashboard</a>
-        </nav>
-    </header>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">🐕 CERBERUS <span>GUARDIAN</span></div>
+        <div class="nav-actions">
+            <a href="http://localhost:8501" class="btn-login">Connexion Admin</a>
+            <button class="hamburger">☰</button>
+        </div>
+    </nav>
 
-    <!-- Section Principale (Hero) -->
-    <main class="hero">
-        <div class="hero-content glass-panel">
-            <h1>Le Gardien Impitoyable de vos Infrastructures.</h1>
-            <p>Détectez les vulnérabilités, anticipez les menaces et protégez vos données avec notre intelligence artificielle autonome.</p>
-            <div class="cta-group">
-                <a href="http://localhost:8501" class="btn-primary">Lancer un Scan Gratuit</a>
-                <a href="#" class="btn-secondary">Rejoindre la liste d'attente</a>
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-3d-placeholder">
+                🐕‍🦺
             </div>
-        </div>
-    </main>
-
-    <!-- Section Fonctionnalités (Cartes en verre) -->
-    <section class="features">
-        <div class="card glass-panel">
-            <div class="icon">🔍</div>
-            <h3>Scan de Vulnérabilités</h3>
-            <p>Analysez vos ports, vos services et vos applications web avec Nmap et Nuclei.</p>
-        </div>
-        <div class="card glass-panel">
-            <div class="icon">🧠</div>
-            <h3>Analyse par IA</h3>
-            <p>Notre moteur LLM (Groq/Llama) analyse les failles et rédige un plan de remédiation actionnable.</p>
-        </div>
-        <div class="card glass-panel">
-            <div class="icon">🚨</div>
-            <h3>Astreinte 24/7</h3>
-            <p>Recevez des alertes en temps réel (Discord, Telegram) dès qu'une menace critique est détectée.</p>
+            <h1>LE GARDIEN IMPITOYABLE DE VOS INFRASTRUCTURES.</h1>
+            <p>Détectez les failles, bloquez les intrusions et automatisez votre sécurité avec une intelligence artificielle autonome. Cerberus veille sur vous, 24h/24.</p>
+            
+            <div class="cta-group">
+                <!-- Le bouton scrolle maintenant vers la console -->
+                <a href="#console" class="btn-primary">
+                    ⬇ Lancer un Scan Gratuit
+                </a>
+                <a href="#" class="btn-secondary">
+                    Rejoindre la liste d'attente
+                </a>
+            </div>
         </div>
     </section>
 
-    <!-- Pied de page -->
+    <!-- FEATURE 1 (Texte à gauche, Visuel à droite) -->
+    <section class="feature-section">
+        <div class="feature-text">
+            <h2>DÉTECTE L'INDÉTECTABLE.</h2>
+            <p>Notre moteur LLM (Llama 3.3) analyse en temps réel les logs de vos serveurs. Il repère les comportements suspects, identifie les CVE (vulnérabilités) et prévient votre équipe avant que la catastrophe n'arrive.</p>
+        </div>
+        <div class="feature-visual glass-card">
+            <div class="mock-terminal">
+                <div class="mock-dot red"></div>
+                <div class="mock-dot yellow"></div>
+                <div class="mock-dot green"></div>
+                <p>[ALERTE] Injection SQL détectée sur le port 80 !</p>
+                <p>Action : Blocage de l'IP 192.168.1.99...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURE 2 (Visuel à gauche, Texte à droite) -->
+    <section class="feature-section reverse">
+        <div class="feature-visual glass-card">
+            <div class="mock-report">
+                <h3>Rapport de Sécurité</h3>
+                <div class="bar"></div>
+                <div class="bar short"></div>
+                <p>✅ Aucune faille critique trouvée.</p>
+            </div>
+        </div>
+        <div class="feature-text">
+            <h2>DES RAPPORTS D'EXPERTS, INSTANTANÉMENT.</h2>
+            <p>Marre des scans illisibles ? Cerberus vous rédige un rapport clair, en français, avec les commandes exactes pour corriger chaque faille. Une équipe de pentesters dans votre ordinateur.</p>
+        </div>
+    </section>
+
+    <!-- NOUVELLE SECTION : CONSOLE DE SCAN -->
+    <section id="console" class="feature-section" style="flex-direction: column; padding-top: 20px;">
+        <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
+            <h2>CONSOLE DE SCAN</h2>
+            <p>Testez la puissance de Cerberus en temps réel. <br>Entrez une cible autorisée pour lancer l'analyse.</p>
+        </div>
+        
+        <div class="glass-card" style="width: 100%; max-width: 800px; padding: 40px; animation: none;">
+            <!-- Checkbox -->
+            <label class="checkbox-container" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" id="authCheck" style="width: 20px; height: 20px;">
+                <span style="color: #faa61a; font-size: 0.9rem;">⚠️ Je certifie avoir l'autorisation écrite de scanner cette cible.</span>
+            </label>
+
+            <!-- Input & Bouton -->
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <input type="text" id="targetInput" placeholder="ex: scanme.nmap.org" value="scanme.nmap.org" 
+                       style="flex: 1; min-width: 250px; padding: 15px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white; font-size: 1rem; outline: none;">
+                <button id="scanBtn" class="btn-primary" disabled 
+                        style="padding: 15px 30px; border-radius: 10px; cursor: not-allowed; opacity: 0.5; transition: 0.3s;">
+                    🚀 Lancer le Scan
+                </button>
+            </div>
+
+            <!-- Zone de résultat -->
+            <div id="resultsArea" style="display: none; margin-top: 30px; background: rgba(0,0,0,0.4); padding: 25px; border-radius: 15px; border-left: 4px solid var(--primary);">
+                <h3 style="margin-bottom: 15px; color: white;">📋 Rapport de Sécurité</h3>
+                <div id="reportContent" class="report-content"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
     <footer>
-        <p>&copy; 2026 Cerberus Guardian. Tous droits réservés. Conçu pour dominer le dark web.</p>
+        <div class="footer-content">
+            <div class="footer-logo">🐕 CERBERUS GUARDIAN</div>
+            <div class="footer-links">
+                <div class="link-column">
+                    <h4>Produit</h4>
+                    <a href="#">Télécharger</a>
+                    <a href="#">Tarifs</a>
+                    <a href="#">Statut</a>
+                </div>
+                <div class="link-column">
+                    <h4>Entreprise</h4>
+                    <a href="#">À propos</a>
+                    <a href="#">Emplois</a>
+                    <a href="#">Marque</a>
+                </div>
+                <div class="link-column">
+                    <h4>Ressources</h4>
+                    <a href="#">Assistance</a>
+                    <a href="#">Sécurité</a>
+                    <a href="#">Blog</a>
+                </div>
+                <div class="link-column">
+                    <h4>Politiques</h4>
+                    <a href="#">Conditions</a>
+                    <a href="#">Confidentialité</a>
+                    <a href="#">Cookies</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Cerberus Guardian. Tous droits réservés.</p>
+        </div>
     </footer>
+
+    <!-- SCRIPT DE CONNEXION À L'API -->
+    <script>
+        const check = document.getElementById('authCheck');
+        const btn = document.getElementById('scanBtn');
+        const targetInput = document.getElementById('targetInput');
+        const resultsArea = document.getElementById('resultsArea');
+        const reportContent = document.getElementById('reportContent');
+        
+        // Active/Désactive le bouton
+        check.addEventListener('change', () => {
+            btn.disabled = !check.checked;
+            btn.style.cursor = check.checked ? 'pointer' : 'not-allowed';
+            btn.style.opacity = check.checked ? '1' : '0.5';
+        });
+
+        // Action quand on clique sur le bouton
+        btn.addEventListener('click', async () => {
+            const target = targetInput.value;
+            if (!target) return;
+
+            // Mise à jour de l'interface
+            btn.disabled = true;
+            btn.innerHTML = "⏳ Scan en cours...";
+            btn.style.opacity = '0.8';
+            resultsArea.style.display = 'none';
+            reportContent.innerHTML = '';
+            
+            try {
+                // Appel à notre API FastAPI
+                const response = await fetch('http://127.0.0.1:8000/scan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ target: target })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // On affiche le résultat (Markdown converti en HTML)
+                    reportContent.innerHTML = marked.parse(data.report);
+                    resultsArea.style.display = 'block';
+                } else {
+                    alert("Erreur : " + (data.detail || "Erreur inconnue"));
+                }
+            } catch (error) {
+                alert("Impossible de contacter l'API. Vérifiez qu'elle est lancée sur le port 8000.");
+                console.error(error);
+            } finally {
+                // On remet le bouton en état
+                btn.innerHTML = "🚀 Lancer le Scan";
+                check.dispatchEvent(new Event('change')); // Réinitialise l'état du bouton
+            }
+        });
+    </script>
 </body>
 </html>
