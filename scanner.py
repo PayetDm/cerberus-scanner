@@ -74,6 +74,7 @@ def analyze_with_ai(scan_result, mapped_cves):
     ### 🚨 [Nom du service] (Port [X])
     - **Faille** : ...
     - **Solution** : ...
+    Rédige UNIQUEMENT le rapport final en Markdown, ne recopie pas ces règles.
     """
 
     payload = {"model": MODEL, "prompt": prompt, "stream": False}
