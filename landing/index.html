@@ -3,32 +3,91 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cerberus Guardian | Cybersécurité Nouvelle Génération</title>
+    <title>Cerberus | Sécurité Nouvelle Génération</title>
+    <link rel="icon" type="image/png" href="logo.png">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
     <div class="stars"></div>
 
-    <!-- NAVBAR -->
+    <!-- NAVBAR (Style Discord) -->
     <nav class="navbar">
-        <div class="logo">🐕 CERBERUS <span>GUARDIAN</span></div>
-        <div class="nav-actions">
-            <a href="http://localhost:8501" class="btn-login">Connexion Admin</a>
-            <button class="hamburger">☰</button>
+        <div class="nav-left">
+            <img src="logo.png" alt="Logo" class="nav-logo">
+            <span class="nav-brand">CERBERUS</span>
+        </div>
+        <div class="nav-right">
+            <button class="btn-login-nav" id="openLoginBtn">Connexion</button>
+            <button class="menu-btn" id="menuBtn">☰</button>
         </div>
     </nav>
+
+    <!-- MENU DÉROULANT PLEIN ÉCRAN (Style Discord) -->
+    <div id="fullscreenMenu" class="fullscreen-menu">
+        <div class="menu-header">
+            <img src="logo.png" alt="Logo" class="nav-logo">
+            <button class="close-menu-btn" id="closeMenuBtn">✕</button>
+        </div>
+        
+        <div class="menu-links">
+            <a href="#console" class="menu-link">Lancer un Scan</a>
+            <a href="#" class="menu-link">Tarifs</a>
+            <a href="#" class="menu-link">Sécurité</a>
+            <a href="#" class="menu-link">Documentation</a>
+            <a href="#" class="menu-link">À propos</a>
+            <a href="#" class="menu-link">Blog</a>
+        </div>
+
+        <div class="menu-footer">
+            <button class="btn-menu-outline" id="openLoginBtn2">Connexion</button>
+            <a href="#console" class="btn-menu-solid">Lancer un Scan Gratuit</a>
+        </div>
+    </div>
+
+    <!-- MODALE DE CONNEXION (Cachée) -->
+    <div id="authModal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal" id="closeModalBtn">&times;</span>
+            <h2 id="modalTitle">Connexion</h2>
+            <form id="authForm">
+                <input type="email" id="emailInput" placeholder="Email" required>
+                <input type="password" id="passwordInput" placeholder="Mot de passe" required>
+                <button type="submit" class="btn-primary" style="width: 100%;">Entrer</button>
+            </form>
+        </div>
+    </div>
 
     <!-- HERO SECTION -->
     <section class="hero">
         <div class="hero-content">
-            <div class="hero-3d-placeholder">🐕‍🦺</div>
-            <h1>LE GARDIEN IMPITOYABLE DE VOS INFRASTRUCTURES.</h1>
-            <p>Détectez les failles, bloquez les intrusions et automatisez votre sécurité avec une intelligence artificielle autonome. Cerberus veille sur vous, 24h/24.</p>
+            <h1>L'INTELLIGENCE ARTIFICIELLE AU SERVICE DE VOTRE SÉCURITÉ.</h1>
+            <p>Détectez les vulnérabilités, anticipez les menaces et protégez vos données avec une IA autonome. Cerberus veille sur vous, 24h/24.</p>
+            
             <div class="cta-group">
-                <a href="#console" class="btn-primary">⬇ Lancer un Scan Gratuit</a>
-                <a href="#" class="btn-secondary">Rejoindre la liste d'attente</a>
+                <a href="#console" class="btn-large btn-primary">Lancer un scan gratuit</a>
+                <a href="#" class="btn-large btn-secondary">Ouvrir dans le navigateur</a>
+            </div>
+
+            <!-- Le visuel 3D -->
+            <div class="hero-visual">
+                <div class="mockup-monitor">
+                    <div class="mockup-screen">
+                        <div class="mockup-header">
+                            <span class="dot red"></span>
+                            <span class="dot yellow"></span>
+                            <span class="dot green"></span>
+                            <span class="mockup-title">cerberus -- scan</span>
+                        </div>
+                        <div class="mockup-body">
+                            <p>[+] Initialisation de Cerberus AI...</p>
+                            <p>[+] Scan Nmap en cours...</p>
+                            <p class="alert">[ALERTE] Vulnérabilité critique détectée !</p>
+                            <p class="success">[OK] Rapport généré par l'IA.</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
@@ -37,14 +96,14 @@
     <section class="feature-section">
         <div class="feature-text">
             <h2>DÉTECTE L'INDÉTECTABLE.</h2>
-            <p>Notre moteur LLM (Llama 3.3) analyse en temps réel les logs de vos serveurs. Il repère les comportements suspects, identifie les CVE (vulnérabilités) et prévient votre équipe avant que la catastrophe n'arrive.</p>
+            <p>Notre moteur LLM analyse en temps réel les logs de vos serveurs. Il repère les comportements suspects, identifie les failles et prévient votre équipe avant que la catastrophe n'arrive.</p>
         </div>
         <div class="feature-visual glass-card">
             <div class="mock-terminal">
                 <div class="mock-dot red"></div>
                 <div class="mock-dot yellow"></div>
                 <div class="mock-dot green"></div>
-                <p>[ALERTE] Injection SQL détectée sur le port 80 !</p>
+                <p class="text-red">[ALERTE] Injection SQL détectée sur le port 80 !</p>
                 <p>Action : Blocage de l'IP 192.168.1.99...</p>
             </div>
         </div>
@@ -57,7 +116,7 @@
                 <h3>Rapport de Sécurité</h3>
                 <div class="bar"></div>
                 <div class="bar short"></div>
-                <p>✅ Aucune faille critique trouvée.</p>
+                <p class="text-green">✅ Aucune faille critique trouvée.</p>
             </div>
         </div>
         <div class="feature-text">
@@ -70,50 +129,38 @@
     <section id="console" class="feature-section" style="flex-direction: column; padding-top: 20px;">
         <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
             <h2>CONSOLE DE SCAN</h2>
-            <p>Testez la puissance de Cerberus en temps réel. <br>Entrez une cible autorisée pour lancer l'analyse.</p>
+            <p>Testez la puissance de Cerberus en temps réel.</p>
         </div>
         
         <div class="glass-card" style="width: 100%; max-width: 800px; padding: 40px; animation: none;">
-            <!-- Checkbox -->
             <label class="checkbox-container" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; cursor: pointer;">
-                <input type="checkbox" id="authCheck" style="width: 20px; height: 20px;">
+                <input type="checkbox" id="authCheck" style="width: 20px; height: 20px; accent-color: #161cbb;">
                 <span style="color: #faa61a; font-size: 0.9rem;">⚠️ Je certifie avoir l'autorisation écrite de scanner cette cible.</span>
             </label>
 
-            <!-- Input & Bouton -->
             <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <input type="text" id="targetInput" placeholder="ex: scanme.nmap.org" value="scanme.nmap.org" 
-                       style="flex: 1; min-width: 250px; padding: 15px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white; font-size: 1rem; outline: none;">
-                <button id="scanBtn" class="btn-primary" disabled 
-                        style="padding: 15px 30px; border-radius: 10px; transition: 0.3s;">
-                    🚀 Lancer le Scan
-                </button>
+                <input type="text" id="targetInput" placeholder="ex: scanme.nmap.org" value="scanme.nmap.org" class="input-scan">
+                <button id="scanBtn" class="btn-primary" disabled>🚀 Lancer le Scan</button>
             </div>
 
-            <!-- ZONE DE RÉSULTAT (NOUVELLE VERSION COMPLÈTE) -->
             <div id="resultsArea" style="display: none; margin-top: 30px;">
-                
-                <!-- 1. Le Score Visuel -->
-                <div id="scoreCard" class="glass-card" style="padding: 30px; text-align: center; margin-bottom: 20px; border-left: none;">
+                <div id="scoreCard" class="glass-card" style="padding: 30px; text-align: center; margin-bottom: 20px;">
                     <h3 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; margin-bottom: 10px;">Score de Sécurité</h3>
                     <div id="scoreValue" style="font-size: 5rem; font-weight: 900; line-height: 1;">--</div>
                     <p style="color: var(--text-muted); font-size: 0.9rem;">sur 100</p>
                 </div>
 
-                <!-- 2. Le Résumé pour le dirigeant -->
-                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: none;">
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px;">
                     <h3 style="color: white; margin-bottom: 15px;">📋 Synthèse pour la Direction</h3>
                     <p id="summaryText" style="color: var(--text-main); line-height: 1.6; font-size: 1.1rem;"></p>
                 </div>
 
-                <!-- 3. Les Actions Prioritaires -->
                 <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a;">
                     <h3 style="color: white; margin-bottom: 15px;">⚠️ Actions Prioritaires</h3>
                     <div id="actionsText" style="color: var(--text-main); line-height: 1.8;"></div>
                 </div>
 
-                <!-- 4. Les détails techniques (Menu déroulant) -->
-                <div class="glass-card" style="padding: 0; overflow: hidden; border-left: none;">
+                <div class="glass-card" style="padding: 0; overflow: hidden;">
                     <button id="toggleTech" style="width: 100%; padding: 20px; background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); text-align: left; cursor: pointer; font-size: 1rem; font-weight: bold; display: flex; justify-content: space-between;">
                         <span>🛠️ Détails techniques (Pour les équipes IT)</span>
                         <span id="arrowIcon">▼</span>
@@ -122,55 +169,135 @@
                         <div id="reportContent" class="report-content"></div>
                     </div>
                 </div>
-
             </div>
         </div>
     </section>
 
-    <!-- FOOTER -->
-    <footer>
-        <div class="footer-content">
-            <div class="footer-logo">🐕 CERBERUS GUARDIAN</div>
-            <div class="footer-links">
-                <div class="link-column">
+    <!-- FOOTER (Style Discord Minimaliste) -->
+    <footer class="discord-footer">
+        <div class="footer-main">
+            <!-- Colonne de gauche (Logo, Langue, Réseaux) -->
+            <div class="footer-left">
+                <div class="footer-brand">
+                    <img src="logo.png" alt="Logo Cerberus" class="footer-logo-img">
+                    <span>CERBERUS</span>
+                </div>
+                
+                <div class="language-selector">
+                    <span>Langue</span>
+                    <select>
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Colonnes de liens -->
+            <div class="footer-links-grid">
+                <div class="link-col">
                     <h4>Produit</h4>
                     <a href="#">Télécharger</a>
                     <a href="#">Tarifs</a>
                     <a href="#">Statut</a>
+                    <a href="#">Console</a>
                 </div>
-                <div class="link-column">
+                <div class="link-col">
                     <h4>Entreprise</h4>
                     <a href="#">À propos</a>
                     <a href="#">Emplois</a>
                     <a href="#">Marque</a>
+                    <a href="#">Actualités</a>
                 </div>
-                <div class="link-column">
+                <div class="link-col">
                     <h4>Ressources</h4>
                     <a href="#">Assistance</a>
                     <a href="#">Sécurité</a>
                     <a href="#">Blog</a>
+                    <a href="#">API Docs</a>
                 </div>
-                <div class="link-column">
+                <div class="link-col">
                     <h4>Politiques</h4>
                     <a href="#">Conditions</a>
                     <a href="#">Confidentialité</a>
                     <a href="#">Cookies</a>
+                    <a href="#">Licences</a>
                 </div>
             </div>
         </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 Cerberus Guardian. Tous droits réservés.</p>
+
+        <!-- Le géant logo en filigrane -->
+        <div class="footer-watermark">
+            <h1>CERBERUS</h1>
         </div>
     </footer>
 
-    <!-- SCRIPT -->
+    <!-- SCRIPT UNIFIÉ -->
     <script>
+        // ==========================================
+        // 1. GESTION DU MENU PLEIN ÉCRAN
+        // ==========================================
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const fullscreenMenu = document.getElementById('fullscreenMenu');
+        const menuLinks = document.querySelectorAll('.menu-link');
+
+        menuBtn.addEventListener('click', () => {
+            fullscreenMenu.classList.add('show');
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            fullscreenMenu.classList.remove('show');
+        });
+
+        // Fermer le menu quand on clique sur un lien
+        menuLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                fullscreenMenu.classList.remove('show');
+            });
+        });
+
+        // ==========================================
+        // 2. GESTION DE LA MODALE
+        // ==========================================
+        const modal = document.getElementById('authModal');
+        const openLoginBtn = document.getElementById('openLoginBtn');
+        const openLoginBtn2 = document.getElementById('openLoginBtn2');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const authForm = document.getElementById('authForm');
+
+        function openModal() {
+            modal.style.display = "flex";
+            fullscreenMenu.classList.remove('show'); // Ferme le menu si ouvert
+        }
+
+        openLoginBtn.addEventListener('click', openModal);
+        openLoginBtn2.addEventListener('click', openModal);
+
+        closeModalBtn.addEventListener('click', () => {
+            modal.style.display = "none";
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.style.display = "none";
+            }
+        });
+
+        // Simulation connexion
+        authForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            modal.style.display = "none";
+            alert("Bienvenue " + email + " ! (Simulation en attendant le backend)");
+        });
+
+        // ==========================================
+        // 3. GESTION DU SCAN (API)
+        // ==========================================
         const check = document.getElementById('authCheck');
         const btn = document.getElementById('scanBtn');
         const targetInput = document.getElementById('targetInput');
         const resultsArea = document.getElementById('resultsArea');
-        
-        // Éléments du rapport
         const scoreValue = document.getElementById('scoreValue');
         const summaryText = document.getElementById('summaryText');
         const actionsText = document.getElementById('actionsText');
@@ -179,21 +306,18 @@
         const toggleTech = document.getElementById('toggleTech');
         const arrowIcon = document.getElementById('arrowIcon');
 
-        // Animation du menu déroulant
         toggleTech.addEventListener('click', () => {
             const isHidden = techDetails.style.display === 'none';
             techDetails.style.display = isHidden ? 'block' : 'none';
             arrowIcon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
         });
 
-        // Activation du bouton
         check.addEventListener('change', () => {
             btn.disabled = !check.checked;
             btn.style.cursor = check.checked ? 'pointer' : 'not-allowed';
             btn.style.opacity = check.checked ? '1' : '0.5';
         });
 
-        // Lancement du scan
         btn.addEventListener('click', async () => {
             const target = targetInput.value;
             if (!target) return;
@@ -201,8 +325,6 @@
             btn.disabled = true;
             btn.innerHTML = "⏳ Scan en cours...";
             resultsArea.style.display = 'none';
-            techDetails.style.display = 'none'; 
-            arrowIcon.style.transform = 'rotate(0deg)';
             
             try {
                 const response = await fetch('http://127.0.0.1:8000/scan', {
@@ -215,44 +337,32 @@
 
                 if (response.ok && data.report) {
                     const report = data.report;
-                    
-                    // Extraction des blocs
                     const scoreMatch = report.match(/\[SCORE\]\s*([\s\S]*?)(?=\[|$)/);
                     const summaryMatch = report.match(/\[RESUME\]\s*([\s\S]*?)(?=\[|$)/);
                     const actionsMatch = report.match(/\[ACTIONS_PRIORITAIRES\]\s*([\s\S]*?)(?=\[|$)/);
                     const detailsMatch = report.match(/\[DETAILS_TECHNIQUES\]\s*([\s\S]*)/);
 
-                    // 1. Le Score
                     let score = 50;
                     if (scoreMatch) {
                         const num = parseInt(scoreMatch[1].match(/\d+/));
                         if (!isNaN(num)) score = num;
                     }
                     scoreValue.innerText = score;
-                    if (score < 50) scoreValue.style.color = "#ff4b4b"; // Rouge
-                    else if (score < 80) scoreValue.style.color = "#faa61a"; // Orange
-                    else scoreValue.style.color = "#27c93f"; // Vert
+                    if (score < 50) scoreValue.style.color = "#ff4b4b";
+                    else if (score < 80) scoreValue.style.color = "#faa61a";
+                    else scoreValue.style.color = "#27c93f";
 
-                    // 2. Le Résumé
                     if (summaryMatch) summaryText.innerText = summaryMatch[1].trim();
-
-                    // 3. Les Actions
                     if (actionsMatch) actionsText.innerHTML = marked.parse(actionsMatch[1].trim());
-
-                    // 4. Les Détails Techniques
-                    if (detailsMatch) {
-                        reportContent.innerHTML = marked.parse(detailsMatch[1].trim());
-                    } else {
-                        reportContent.innerHTML = marked.parse(report);
-                    }
+                    if (detailsMatch) reportContent.innerHTML = marked.parse(detailsMatch[1].trim());
+                    else reportContent.innerHTML = marked.parse(report);
 
                     resultsArea.style.display = 'block';
                 } else {
                     alert("Erreur : " + (data.detail || "Erreur inconnue"));
                 }
             } catch (error) {
-                alert("Impossible de contacter l'API.");
-                console.error(error);
+                alert("Impossible de contacter l'API. Est-elle lancée ?");
             } finally {
                 btn.innerHTML = "🚀 Lancer le Scan";
                 check.dispatchEvent(new Event('change'));

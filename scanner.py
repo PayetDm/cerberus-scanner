@@ -5,7 +5,6 @@ import os
 from groq import Groq
 from dotenv import load_dotenv
 
-# Charger les variables depuis le fichier .env
 load_dotenv()
 
 # ==========================================
@@ -17,8 +16,6 @@ if not GROQ_API_KEY:
     print("⚠️ ATTENTION : La clé GROQ_API_KEY est introuvable. Vérifie ton fichier .env")
 
 client = Groq(api_key=GROQ_API_KEY)
-
-# Le modèle le plus performant du tier gratuit pour le raisonnement et le code
 MODEL = "openai/gpt-oss-120b"
 
 def run_nmap(target):
@@ -29,7 +26,6 @@ def run_nmap(target):
         return f"Erreur Nmap : {e}"
 
 def run_nuclei(target_url):
-    """Lance Nuclei sur une URL cible."""
     print(f"[*] Lancement de Nuclei sur {target_url}...")
     try:
         result = subprocess.run(
@@ -43,7 +39,7 @@ def run_nuclei(target_url):
     except subprocess.CalledProcessError as e:
         return f"Erreur Nuclei : {e}"
     except subprocess.TimeoutExpired:
-        return "Erreur Nuclei : Timeout (le scan a pris trop de temps)."
+        return "Erreur Nuclei : Timeout."
 
 def clean_version(service, version):
     version = re.sub(r'\(.*?\)', '', version)
@@ -82,6 +78,7 @@ def extract_services(scan_output):
 
 def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
     cve_context = ""
+    # LA BOUCLE SERT UNIQUEMENT À CONSTRUIRE LE CONTEXTE
     for service, cves in mapped_cves.items():
         cve_context += f"\nService : {service}\n"
         if cves:
@@ -89,46 +86,38 @@ def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
         else:
             cve_context += "CVE trouvées : Aucune.\n"
 
+    # LE PROMPT ET L'APPEL À L'IA SONT EN DEHORS DE LA BOUCLE
     prompt = f"""
-    Tu es Cerberus Guardian, un expert en cybersécurité.
-    Voici les résultats de tes outils d'analyse :
+    Tu es Cerberus Guardian, un expert en cybersécurité. Tu dois générer un rapport à deux niveaux :
+    - Un niveau "Exécutif" (pour le dirigeant, sans jargon).
+    - Un niveau "Technique" (pour les experts IT, avec les détails et commandes).
 
-    1. Scan Nmap (Ports et services) :
+    Voici les résultats des scans :
     {scan_result}
-
-    2. Vulnérabilités connues (CVE) par service :
     {cve_context}
+    {nuclei_result if nuclei_result else "Aucune faille web détectée."}
 
-    3. Résultats de Nuclei (Failles web spécifiques) :
-    {nuclei_result if nuclei_result else "Aucune faille web détectée par Nuclei."}
+    Tu DOIS structurer ta réponse EXACTEMENT comme suit (ne mets pas de texte avant ou après) :
 
-    ⚠️ RÈGLES STRICTES DE SÉCURITÉ ⚠️ :
-    1. Ne confonds pas les services.
-    2. Si un service n'a pas de CVE, dis "Aucune faille connue répertoriée".
-    3. N'INVENTE JAMAIS de scripts bash complexes ou de liens de téléchargement.
-    4. Pour les mises à jour, utilise UNIQUEMENT la commande générique : `sudo apt update && sudo apt upgrade`.
-    5. Sois bref, professionnel et actionnable.
+    [SCORE]
+    (Donne une note globale sur 100. 100 = parfait, 0 = critique.)
 
-    Rédige un rapport structuré avec ce format :
-    ### 🚨 [Nom du service] (Port [X])
-    - **Faille** : ...
-    - **Recommandation** : ...
+    [RESUME]
+    (Explique en 2 ou 3 phrases simples si l'infrastructure est sécurisée ou non, sans utiliser de jargon technique.)
 
-    Rédige UNIQUEMENT le rapport final en Markdown, ne recopie pas ces règles.
+    [ACTIONS_PRIORITAIRES]
+    (Liste à puces des 3 actions les plus urgentes à réaliser avec des termes simples.)
+
+    [DETAILS_TECHNIQUES]
+    (Ici, rédige le rapport technique complet avec les titres "### 🚨 [Nom du service] (Port [X])", les CVE exactes, les descriptions de failles et les commandes bash de remédiation.)
     """
 
     try:
         completion = client.chat.completions.create(
             model=MODEL,
             messages=[
-                {
-                    "role": "system",
-                    "content": "Tu es Cerberus Guardian, un assistant de sécurité qui fournit des rapports de vulnérabilités concis et actionnables."
-                },
-                {
-                    "role": "user",
-                    "content": prompt
-                }
+                {"role": "system", "content": "Tu es Cerberus Guardian, un assistant de sécurité."},
+                {"role": "user", "content": prompt}
             ],
             temperature=0.2,
             max_tokens=1500
@@ -138,28 +127,24 @@ def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
         return f"Erreur lors de l'appel à l'API Groq : {e}"
 
 def perform_full_scan(target: str) -> dict:
-    """Fonction principale appelée par l'API FastAPI."""
     scan_output = run_nmap(target)
     if "Erreur" in scan_output:
         return {"status": "error", "message": scan_output}
         
     services = extract_services(scan_output)
     
-    # 1. Mapping des CVE
     mapped_cves = {}
     for port, service, version in services:
         service_name = f"{service} ({version})"
         cves = search_cve(service, version)
         mapped_cves[service_name] = cves
 
-    # 2. Lancement de Nuclei (seulement si un port web est ouvert)
     nuclei_result = ""
     for port, service, version in services:
         if "http" in service or port in ["80/tcp", "443/tcp"]:
             protocol = "https" if port == "443/tcp" else "http"
             clean_target = target.replace("http://", "").replace("https://", "").split("/")[0]
             target_url = f"{protocol}://{clean_target}"
-            
             nuclei_result += run_nuclei(target_url)
             break 
             
