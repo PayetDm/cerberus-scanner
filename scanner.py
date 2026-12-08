@@ -1,9 +1,25 @@
 import subprocess
 import requests
 import re
+import os
+from groq import Groq
+from dotenv import load_dotenv
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL = "llama3.2:3b"
+# Charger les variables depuis le fichier .env
+load_dotenv()
+
+# ==========================================
+# CONFIGURATION GROQ
+# ==========================================
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+if not GROQ_API_KEY:
+    print("⚠️ ATTENTION : La clé GROQ_API_KEY est introuvable. Vérifie ton fichier .env")
+
+client = Groq(api_key=GROQ_API_KEY)
+
+# Le modèle le plus performant du tier gratuit pour le raisonnement et le code
+MODEL = "openai/gpt-oss-120b"
 
 def run_nmap(target):
     try:
@@ -11,6 +27,23 @@ def run_nmap(target):
         return result.stdout
     except Exception as e:
         return f"Erreur Nmap : {e}"
+
+def run_nuclei(target_url):
+    """Lance Nuclei sur une URL cible."""
+    print(f"[*] Lancement de Nuclei sur {target_url}...")
+    try:
+        result = subprocess.run(
+            ["nuclei", "-u", target_url, "-silent", "-severity", "low,medium,high,critical"],
+            capture_output=True, 
+            text=True, 
+            check=True, 
+            timeout=300
+        )
+        return result.stdout
+    except subprocess.CalledProcessError as e:
+        return f"Erreur Nuclei : {e}"
+    except subprocess.TimeoutExpired:
+        return "Erreur Nuclei : Timeout (le scan a pris trop de temps)."
 
 def clean_version(service, version):
     version = re.sub(r'\(.*?\)', '', version)
@@ -30,7 +63,7 @@ def search_cve(service, version):
         response.raise_for_status()
         data = response.json()
         cves = []
-        for item in data.get("vulnerabilities", [])[:3]: # On prend les 3 premières
+        for item in data.get("vulnerabilities", [])[:3]:
             cve_id = item["cve"]["id"]
             desc = next((d["value"] for d in item["cve"]["descriptions"] if d["lang"] == "en"), "")
             cves.append(f"{cve_id}: {desc[:150]}...")
@@ -47,8 +80,7 @@ def extract_services(scan_output):
                 services.append((parts[0], parts[2], " ".join(parts[3:])))
     return services
 
-def analyze_with_ai(scan_result, mapped_cves):
-    # On transforme le dictionnaire de CVE en texte lisible pour l'IA
+def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
     cve_context = ""
     for service, cves in mapped_cves.items():
         cve_context += f"\nService : {service}\n"
@@ -59,45 +91,77 @@ def analyze_with_ai(scan_result, mapped_cves):
 
     prompt = f"""
     Tu es Cerberus Guardian, un expert en cybersécurité.
-    Voici le résultat d'un scan Nmap :
+    Voici les résultats de tes outils d'analyse :
+
+    1. Scan Nmap (Ports et services) :
     {scan_result}
 
-    Voici les vulnérabilités (CVE) trouvées pour CHAQUE service :
+    2. Vulnérabilités connues (CVE) par service :
     {cve_context}
 
-    ⚠️ RÈGLES STRICTES ⚠️ :
-    1. Ne confonds pas les services. Une CVE trouvée pour Apache ne doit pas être attribuée à SSH.
-    2. Si un service n'a pas de CVE dans la liste, dis "Aucune faille connue répertoriée" pour ce service.
-    3. Pour chaque faille, donne la commande exacte de remédiation (ex: `sudo apt update`).
+    3. Résultats de Nuclei (Failles web spécifiques) :
+    {nuclei_result if nuclei_result else "Aucune faille web détectée par Nuclei."}
+
+    ⚠️ RÈGLES STRICTES DE SÉCURITÉ ⚠️ :
+    1. Ne confonds pas les services.
+    2. Si un service n'a pas de CVE, dis "Aucune faille connue répertoriée".
+    3. N'INVENTE JAMAIS de scripts bash complexes ou de liens de téléchargement.
+    4. Pour les mises à jour, utilise UNIQUEMENT la commande générique : `sudo apt update && sudo apt upgrade`.
+    5. Sois bref, professionnel et actionnable.
 
     Rédige un rapport structuré avec ce format :
     ### 🚨 [Nom du service] (Port [X])
     - **Faille** : ...
-    - **Solution** : ...
+    - **Recommandation** : ...
+
     Rédige UNIQUEMENT le rapport final en Markdown, ne recopie pas ces règles.
     """
 
-    payload = {"model": MODEL, "prompt": prompt, "stream": False}
     try:
-        response = requests.post(OLLAMA_URL, json=payload, timeout=180)
-        response.raise_for_status()
-        return response.json().get("response", "Pas de réponse.")
+        completion = client.chat.completions.create(
+            model=MODEL,
+            messages=[
+                {
+                    "role": "system",
+                    "content": "Tu es Cerberus Guardian, un assistant de sécurité qui fournit des rapports de vulnérabilités concis et actionnables."
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
+            temperature=0.2,
+            max_tokens=1500
+        )
+        return completion.choices[0].message.content
     except Exception as e:
-        return f"Erreur IA : {e}"
+        return f"Erreur lors de l'appel à l'API Groq : {e}"
 
 def perform_full_scan(target: str) -> dict:
+    """Fonction principale appelée par l'API FastAPI."""
     scan_output = run_nmap(target)
     if "Erreur" in scan_output:
         return {"status": "error", "message": scan_output}
         
     services = extract_services(scan_output)
     
-    # 📦 NOUVEAU : On crée un dictionnaire pour lier Service -> CVE
+    # 1. Mapping des CVE
     mapped_cves = {}
     for port, service, version in services:
         service_name = f"{service} ({version})"
         cves = search_cve(service, version)
         mapped_cves[service_name] = cves
+
+    # 2. Lancement de Nuclei (seulement si un port web est ouvert)
+    nuclei_result = ""
+    for port, service, version in services:
+        if "http" in service or port in ["80/tcp", "443/tcp"]:
+            protocol = "https" if port == "443/tcp" else "http"
+            clean_target = target.replace("http://", "").replace("https://", "").split("/")[0]
+            target_url = f"{protocol}://{clean_target}"
             
-    report = analyze_with_ai(scan_output, mapped_cves)
+            nuclei_result += run_nuclei(target_url)
+            break 
+            
+    report = analyze_with_ai(scan_output, mapped_cves, nuclei_result)
     return {"status": "success", "target": target, "report": report, "raw_nmap": scan_output}

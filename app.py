@@ -23,7 +23,7 @@ if st.button("🚀 Lancer le Scan", type="primary", disabled=not autorisation):
             response = requests.post(
                 "http://127.0.0.1:8000/scan", 
                 json={"target": target},
-                timeout=180
+                timeout=600
             )
             
             if response.status_code == 200:
