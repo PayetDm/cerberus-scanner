@@ -6,11 +6,9 @@
     <title>Cerberus Guardian | Cybersécurité Nouvelle Génération</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
-    <!-- Librairie pour convertir le Markdown en HTML -->
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-    <!-- Étoiles de fond (effet cosmique) -->
     <div class="stars"></div>
 
     <!-- NAVBAR -->
@@ -25,25 +23,17 @@
     <!-- HERO SECTION -->
     <section class="hero">
         <div class="hero-content">
-            <div class="hero-3d-placeholder">
-                🐕‍🦺
-            </div>
+            <div class="hero-3d-placeholder">🐕‍🦺</div>
             <h1>LE GARDIEN IMPITOYABLE DE VOS INFRASTRUCTURES.</h1>
             <p>Détectez les failles, bloquez les intrusions et automatisez votre sécurité avec une intelligence artificielle autonome. Cerberus veille sur vous, 24h/24.</p>
-            
             <div class="cta-group">
-                <!-- Le bouton scrolle maintenant vers la console -->
-                <a href="#console" class="btn-primary">
-                    ⬇ Lancer un Scan Gratuit
-                </a>
-                <a href="#" class="btn-secondary">
-                    Rejoindre la liste d'attente
-                </a>
+                <a href="#console" class="btn-primary">⬇ Lancer un Scan Gratuit</a>
+                <a href="#" class="btn-secondary">Rejoindre la liste d'attente</a>
             </div>
         </div>
     </section>
 
-    <!-- FEATURE 1 (Texte à gauche, Visuel à droite) -->
+    <!-- FEATURE 1 -->
     <section class="feature-section">
         <div class="feature-text">
             <h2>DÉTECTE L'INDÉTECTABLE.</h2>
@@ -60,7 +50,7 @@
         </div>
     </section>
 
-    <!-- FEATURE 2 (Visuel à gauche, Texte à droite) -->
+    <!-- FEATURE 2 -->
     <section class="feature-section reverse">
         <div class="feature-visual glass-card">
             <div class="mock-report">
@@ -72,11 +62,11 @@
         </div>
         <div class="feature-text">
             <h2>DES RAPPORTS D'EXPERTS, INSTANTANÉMENT.</h2>
-            <p>Marre des scans illisibles ? Cerberus vous rédige un rapport clair, en français, avec les commandes exactes pour corriger chaque faille. Une équipe de pentesters dans votre ordinateur.</p>
+            <p>Marre des scans illisibles ? Cerberus vous rédige un rapport clair, en français, avec les commandes exactes pour corriger chaque faille.</p>
         </div>
     </section>
 
-    <!-- NOUVELLE SECTION : CONSOLE DE SCAN -->
+    <!-- CONSOLE DE SCAN -->
     <section id="console" class="feature-section" style="flex-direction: column; padding-top: 20px;">
         <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
             <h2>CONSOLE DE SCAN</h2>
@@ -95,15 +85,44 @@
                 <input type="text" id="targetInput" placeholder="ex: scanme.nmap.org" value="scanme.nmap.org" 
                        style="flex: 1; min-width: 250px; padding: 15px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: white; font-size: 1rem; outline: none;">
                 <button id="scanBtn" class="btn-primary" disabled 
-                        style="padding: 15px 30px; border-radius: 10px; cursor: not-allowed; opacity: 0.5; transition: 0.3s;">
+                        style="padding: 15px 30px; border-radius: 10px; transition: 0.3s;">
                     🚀 Lancer le Scan
                 </button>
             </div>
 
-            <!-- Zone de résultat -->
-            <div id="resultsArea" style="display: none; margin-top: 30px; background: rgba(0,0,0,0.4); padding: 25px; border-radius: 15px; border-left: 4px solid var(--primary);">
-                <h3 style="margin-bottom: 15px; color: white;">📋 Rapport de Sécurité</h3>
-                <div id="reportContent" class="report-content"></div>
+            <!-- ZONE DE RÉSULTAT (NOUVELLE VERSION COMPLÈTE) -->
+            <div id="resultsArea" style="display: none; margin-top: 30px;">
+                
+                <!-- 1. Le Score Visuel -->
+                <div id="scoreCard" class="glass-card" style="padding: 30px; text-align: center; margin-bottom: 20px; border-left: none;">
+                    <h3 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; margin-bottom: 10px;">Score de Sécurité</h3>
+                    <div id="scoreValue" style="font-size: 5rem; font-weight: 900; line-height: 1;">--</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">sur 100</p>
+                </div>
+
+                <!-- 2. Le Résumé pour le dirigeant -->
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: none;">
+                    <h3 style="color: white; margin-bottom: 15px;">📋 Synthèse pour la Direction</h3>
+                    <p id="summaryText" style="color: var(--text-main); line-height: 1.6; font-size: 1.1rem;"></p>
+                </div>
+
+                <!-- 3. Les Actions Prioritaires -->
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a;">
+                    <h3 style="color: white; margin-bottom: 15px;">⚠️ Actions Prioritaires</h3>
+                    <div id="actionsText" style="color: var(--text-main); line-height: 1.8;"></div>
+                </div>
+
+                <!-- 4. Les détails techniques (Menu déroulant) -->
+                <div class="glass-card" style="padding: 0; overflow: hidden; border-left: none;">
+                    <button id="toggleTech" style="width: 100%; padding: 20px; background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); text-align: left; cursor: pointer; font-size: 1rem; font-weight: bold; display: flex; justify-content: space-between;">
+                        <span>🛠️ Détails techniques (Pour les équipes IT)</span>
+                        <span id="arrowIcon">▼</span>
+                    </button>
+                    <div id="techDetails" style="display: none; padding: 30px;">
+                        <div id="reportContent" class="report-content"></div>
+                    </div>
+                </div>
+
             </div>
         </div>
     </section>
@@ -144,59 +163,99 @@
         </div>
     </footer>
 
-    <!-- SCRIPT DE CONNEXION À L'API -->
+    <!-- SCRIPT -->
     <script>
         const check = document.getElementById('authCheck');
         const btn = document.getElementById('scanBtn');
         const targetInput = document.getElementById('targetInput');
         const resultsArea = document.getElementById('resultsArea');
-        const reportContent = document.getElementById('reportContent');
         
-        // Active/Désactive le bouton
+        // Éléments du rapport
+        const scoreValue = document.getElementById('scoreValue');
+        const summaryText = document.getElementById('summaryText');
+        const actionsText = document.getElementById('actionsText');
+        const reportContent = document.getElementById('reportContent');
+        const techDetails = document.getElementById('techDetails');
+        const toggleTech = document.getElementById('toggleTech');
+        const arrowIcon = document.getElementById('arrowIcon');
+
+        // Animation du menu déroulant
+        toggleTech.addEventListener('click', () => {
+            const isHidden = techDetails.style.display === 'none';
+            techDetails.style.display = isHidden ? 'block' : 'none';
+            arrowIcon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        });
+
+        // Activation du bouton
         check.addEventListener('change', () => {
             btn.disabled = !check.checked;
             btn.style.cursor = check.checked ? 'pointer' : 'not-allowed';
             btn.style.opacity = check.checked ? '1' : '0.5';
         });
 
-        // Action quand on clique sur le bouton
+        // Lancement du scan
         btn.addEventListener('click', async () => {
             const target = targetInput.value;
             if (!target) return;
 
-            // Mise à jour de l'interface
             btn.disabled = true;
             btn.innerHTML = "⏳ Scan en cours...";
-            btn.style.opacity = '0.8';
             resultsArea.style.display = 'none';
-            reportContent.innerHTML = '';
+            techDetails.style.display = 'none'; 
+            arrowIcon.style.transform = 'rotate(0deg)';
             
             try {
-                // Appel à notre API FastAPI
                 const response = await fetch('http://127.0.0.1:8000/scan', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ target: target })
                 });
 
                 const data = await response.json();
 
-                if (response.ok) {
-                    // On affiche le résultat (Markdown converti en HTML)
-                    reportContent.innerHTML = marked.parse(data.report);
+                if (response.ok && data.report) {
+                    const report = data.report;
+                    
+                    // Extraction des blocs
+                    const scoreMatch = report.match(/\[SCORE\]\s*([\s\S]*?)(?=\[|$)/);
+                    const summaryMatch = report.match(/\[RESUME\]\s*([\s\S]*?)(?=\[|$)/);
+                    const actionsMatch = report.match(/\[ACTIONS_PRIORITAIRES\]\s*([\s\S]*?)(?=\[|$)/);
+                    const detailsMatch = report.match(/\[DETAILS_TECHNIQUES\]\s*([\s\S]*)/);
+
+                    // 1. Le Score
+                    let score = 50;
+                    if (scoreMatch) {
+                        const num = parseInt(scoreMatch[1].match(/\d+/));
+                        if (!isNaN(num)) score = num;
+                    }
+                    scoreValue.innerText = score;
+                    if (score < 50) scoreValue.style.color = "#ff4b4b"; // Rouge
+                    else if (score < 80) scoreValue.style.color = "#faa61a"; // Orange
+                    else scoreValue.style.color = "#27c93f"; // Vert
+
+                    // 2. Le Résumé
+                    if (summaryMatch) summaryText.innerText = summaryMatch[1].trim();
+
+                    // 3. Les Actions
+                    if (actionsMatch) actionsText.innerHTML = marked.parse(actionsMatch[1].trim());
+
+                    // 4. Les Détails Techniques
+                    if (detailsMatch) {
+                        reportContent.innerHTML = marked.parse(detailsMatch[1].trim());
+                    } else {
+                        reportContent.innerHTML = marked.parse(report);
+                    }
+
                     resultsArea.style.display = 'block';
                 } else {
                     alert("Erreur : " + (data.detail || "Erreur inconnue"));
                 }
             } catch (error) {
-                alert("Impossible de contacter l'API. Vérifiez qu'elle est lancée sur le port 8000.");
+                alert("Impossible de contacter l'API.");
                 console.error(error);
             } finally {
-                // On remet le bouton en état
                 btn.innerHTML = "🚀 Lancer le Scan";
-                check.dispatchEvent(new Event('change')); // Réinitialise l'état du bouton
+                check.dispatchEvent(new Event('change'));
             }
         });
     </script>
