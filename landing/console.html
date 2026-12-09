@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Console de Scan | Cerbervs</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="stars"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-left">
+            <a href="index.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none;">
+                <img src="logo.png" alt="Logo" class="nav-logo">
+                <span class="nav-brand">CERBERVS</span>
+            </a>
+        </div>
+        <div class="nav-right">
+            <button class="btn-login-nav" id="openLoginBtn">Connexion</button>
+            <button class="menu-btn" id="menuBtn">☰</button>
+        </div>
+    </nav>
+
+    <!-- MENU -->
+    <div id="fullscreenMenu" class="fullscreen-menu">
+        <div class="menu-header">
+            <img src="logo.png" alt="Logo" class="nav-logo">
+            <button class="close-menu-btn" id="closeMenuBtn">✕</button>
+        </div>
+        <div class="menu-links">
+            <a href="console.html" class="menu-link">Lancer un Scan</a>
+            <a href="dashboard.html" class="menu-link" id="navHistoryBtn">Mon Espace</a>
+            <a href="index.html#pricing" class="menu-link">Tarifs</a>
+            <a href="#" class="menu-link">Documentation</a>
+        </div>
+        <div class="menu-footer">
+            <button class="btn-menu-outline" id="openLoginBtn2">Connexion</button>
+            <a href="console.html" class="btn-menu-solid">Lancer un Scan Gratuit</a>
+        </div>
+    </div>
+
+    <!-- MODALES -->
+    <div id="authModal" class="modal">
+        <div class="modal-content glass-card">
+            <span class="close-modal" id="closeModalBtn">&times;</span>
+            <h2 id="modalTitle">Connexion</h2>
+            <form id="authForm">
+                <input type="email" id="emailInput" placeholder="Email" required>
+                <input type="password" id="passwordInput" placeholder="Mot de passe" required>
+                <button type="submit" id="submitAuthBtn" class="btn-primary" style="width: 100%;">Entrer</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px; font-size: 0.9rem; color: var(--text-muted);">
+                <span id="toggleAuthText">Pas encore de compte ?</span> 
+                <a href="#" id="toggleAuthLink" style="color: var(--brand-blue); font-weight: bold; text-decoration: none;">S'inscrire</a>
+            </p>
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+            <span class="close-modal" id="closeReportModalBtn">&times;</span>
+            <h2 style="margin-bottom: 20px; color: var(--brand-blue);">Rapport d'analyse</h2>
+            <div id="modalReportContent" class="report-content"></div>
+        </div>
+    </div>
+
+    <!-- CONSOLE DE SCAN -->
+    <section id="consoleSection" class="feature-section" style="flex-direction: column; padding-top: 120px; min-height: 100vh;">
+        <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
+            <h2>CONSOLE DE SCAN</h2>
+            <p>Testez la puissance de Cerbervs en temps réel.</p>
+        </div>
+        
+        <div class="glass-card" style="width: 100%; max-width: 800px; padding: 40px; animation: none;">
+            <label class="checkbox-container" style="margin-bottom: 20px; display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" id="authCheck" style="width: 20px; height: 20px; accent-color: #161cbb;">
+                <span style="color: #faa61a; font-size: 0.9rem;">⚠️ Je certifie avoir l'autorisation écrite de scanner cette cible.</span>
+            </label>
+
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <input type="text" id="targetInput" placeholder="ex: scanme.nmap.org" value="scanme.nmap.org" class="input-scan">
+                <button id="scanBtn" class="btn-primary" disabled>🚀 Lancer le Scan</button>
+            </div>
+
+            <div id="resultsArea" style="display: none; margin-top: 30px;">
+                <div class="glass-card" style="padding: 30px; text-align: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--text-muted); text-transform: uppercase; font-size: 0.9rem; margin-bottom: 10px;">Score de Sécurité</h3>
+                    <div id="scoreValue" style="font-size: 5rem; font-weight: 900; line-height: 1;">--</div>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">sur 100</p>
+                </div>
+
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px;">
+                    <h3 style="color: white; margin-bottom: 15px;">📋 Synthèse pour la Direction</h3>
+                    <p id="summaryText" style="color: var(--text-main); line-height: 1.6; font-size: 1.1rem;"></p>
+                </div>
+
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a; position: relative; overflow: hidden;">
+                    <h3 style="color: white; margin-bottom: 15px;">⚠️ Actions Prioritaires</h3>
+                    <div id="actionsText" style="color: var(--text-main); line-height: 1.8;"></div>
+                    <div id="actionsBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
+                        <h3 style="color: white; margin-bottom: 10px;">🔒 Plan d'action réservé</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 15px;">Passez à Pro pour découvrir comment corriger vos failles.</p>
+                        <a href="index.html#pricing" class="btn-primary" style="text-decoration: none;">Voir les Offres</a>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="padding: 0; overflow: hidden; position: relative; margin-bottom: 20px;">
+                    <button id="toggleTech" style="width: 100%; padding: 20px; background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); text-align: left; cursor: pointer; font-size: 1rem; font-weight: bold; display: flex; justify-content: space-between;">
+                        <span>🛠️ Détails techniques (Pour les équipes IT)</span>
+                        <span id="arrowIcon">▼</span>
+                    </button>
+                    <div id="techDetails" style="display: none; padding: 30px; position: relative;">
+                        <div id="reportContent" class="report-content"></div>
+                        <div id="premiumBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
+                            <h3 style="color: white; margin-bottom: 10px;">🔒 Fonctionnalité Premium</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 15px;">Les détails techniques sont réservés aux membres Pro.</p>
+                            <a href="index.html#pricing" class="btn-primary" style="text-decoration: none;">Passer à Pro</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="discord-footer" style="margin-top: 0;">
+        <div class="footer-main">
+            <div class="footer-left">
+                <div class="footer-brand">
+                    <img src="logo.png" alt="Logo Cerbervs" class="footer-logo-img">
+                    <span>CERBERVS</span>
+                </div>
+            </div>
+            <div class="footer-links-grid">
+                <div class="link-col"><h4>Produit</h4><a href="console.html">Télécharger</a><a href="index.html#pricing">Tarifs</a></div>
+                <div class="link-col"><h4>Entreprise</h4><a href="#">À propos</a><a href="#">Emplois</a></div>
+                <div class="link-col"><h4>Ressources</h4><a href="#">Assistance</a><a href="#">Sécurité</a></div>
+                <div class="link-col"><h4>Politiques</h4><a href="#">Conditions</a><a href="#">Confidentialité</a></div>
+            </div>
+        </div>
+        <div class="footer-watermark"><h1>CERBERVS</h1></div>
+    </footer>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

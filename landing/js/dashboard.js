@@ -1,6 +1,5 @@
 import { api } from './api.js';
 import { isLoggedIn } from './auth.js';
-import { showPage } from './ui.js';
 
 let myChart = null;
 let isPro = false;
@@ -10,39 +9,32 @@ export function setProStatus(status) {
 }
 
 export function initDashboard() {
-    const navHistoryBtn = document.getElementById('navHistoryBtn');
-    navHistoryBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        if (!isLoggedIn()) {
-            alert("Connectez-vous pour voir votre espace.");
-            document.getElementById('openLoginBtn').click();
-            return;
-        }
-        await openDashboard();
-    });
+    // Sécurité : on ne devrait pas être ici sans être connecté
+    if (!isLoggedIn()) {
+        window.location.href = 'index.html';
+        return;
+    }
 
-    // Onglets de la sidebar
+    // --- Onglets de la sidebar ---
     document.querySelectorAll('.dash-nav').forEach(nav => {
         nav.addEventListener('click', () => {
             document.querySelectorAll('.dash-nav').forEach(n => n.classList.remove('active'));
             nav.classList.add('active');
             const tab = nav.getAttribute('data-tab');
             document.querySelectorAll('.dash-pane').forEach(p => p.style.display = 'none');
-            document.getElementById(`pane-${tab}`).style.display = 'block';
+            const pane = document.getElementById(`pane-${tab}`);
+            if (pane) pane.style.display = 'block';
         });
     });
 
-    // Bouton "Retour au site"
-    document.getElementById('closeDashboardBtn')?.addEventListener('click', () => {
-        showPage('console');
-    });
-
-    // Bouton "Enregistrer la planification"
+    // --- Bouton "Enregistrer la planification" ---
     document.getElementById('saveScheduleBtn')?.addEventListener('click', saveSchedule);
+
+    // --- Charge les données dès l'arrivée sur la page ---
+    openDashboard();
 }
 
 async function openDashboard() {
-    showPage('dashboard');
     updatePremiumUI();
     await loadDashboardData();
     await loadScheduleData();
@@ -53,28 +45,32 @@ function updatePremiumUI() {
     const graphTeaser = document.getElementById('graphTeaser');
     const autoPremiumBlur = document.getElementById('autoPremiumBlur');
 
+    if (!kpiPlan) return; // Sécurité si on n'est pas sur la bonne page
+
     if (isPro) {
         kpiPlan.innerText = "Pro";
         kpiPlan.style.color = "#27c93f";
-        graphTeaser.style.display = 'none';
-        autoPremiumBlur.style.display = 'none';
+        if (graphTeaser) graphTeaser.style.display = 'none';
+        if (autoPremiumBlur) autoPremiumBlur.style.display = 'none';
     } else {
         kpiPlan.innerText = "Gratuit";
         kpiPlan.style.color = "#faa61a";
-        graphTeaser.style.display = 'block';
-        autoPremiumBlur.style.display = 'flex';
+        if (graphTeaser) graphTeaser.style.display = 'block';
+        if (autoPremiumBlur) autoPremiumBlur.style.display = 'flex';
     }
 }
 
 async function loadDashboardData() {
     const historyList = document.getElementById('historyList');
+    if (!historyList) return;
+
     historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Chargement...</p>';
 
     try {
         const scans = await api.history();
 
         if (scans.length === 0) {
-            historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Aucun scan effectué.</p>';
+            historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Aucun scan effectué pour le moment.</p>';
             document.getElementById('kpiScore').innerText = "--";
             document.getElementById('kpiTotalScans').innerText = "0";
             if (myChart) { myChart.destroy(); myChart = null; }
@@ -85,7 +81,7 @@ async function loadDashboardData() {
         const dataScores = [];
         historyList.innerHTML = '';
 
-        // KPIs
+        // --- KPIs ---
         const lastScan = scans[scans.length - 1];
         const lastScore = lastScan[3];
         const kpiScore = document.getElementById('kpiScore');
@@ -93,7 +89,7 @@ async function loadDashboardData() {
         kpiScore.style.color = lastScore < 50 ? "#ff4b4b" : (lastScore < 80 ? "#faa61a" : "#27c93f");
         document.getElementById('kpiTotalScans').innerText = scans.length;
 
-        // Liste historique
+        // --- Liste de l'historique ---
         scans.slice().reverse().forEach(scan => {
             const [id, target, date, score] = scan;
             labels.push(date.split(' ')[0]);
@@ -118,19 +114,23 @@ async function loadDashboardData() {
             historyList.appendChild(card);
         });
 
-        // Graphique
+        // --- Graphique ---
         labels.reverse();
         dataScores.reverse();
         renderChart(labels, dataScores);
 
     } catch (error) {
         historyList.innerHTML = '<p style="text-align: center; color: #ff4b4b;">Erreur de connexion.</p>';
+        console.error(error);
     }
 }
 
 function renderChart(labels, dataScores) {
     if (myChart) myChart.destroy();
-    const ctx = document.getElementById('scoreChart').getContext('2d');
+    const canvas = document.getElementById('scoreChart');
+    if (!canvas) return;
+    
+    const ctx = canvas.getContext('2d');
     myChart = new Chart(ctx, {
         type: 'line',
         data: {
@@ -176,8 +176,10 @@ async function openReport(id) {
 async function loadScheduleData() {
     try {
         const schedule = await api.schedule();
-        document.getElementById('autoTarget').value = schedule.target || "";
-        document.getElementById('autoFrequency').value = schedule.frequency || "disabled";
+        const autoTarget = document.getElementById('autoTarget');
+        const autoFrequency = document.getElementById('autoFrequency');
+        if (autoTarget) autoTarget.value = schedule.target || "";
+        if (autoFrequency) autoFrequency.value = schedule.frequency || "disabled";
     } catch (e) {
         console.log("Erreur chargement schedule", e);
     }
