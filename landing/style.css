@@ -545,3 +545,38 @@ body {
     .navbar { padding: 20px; }
     .btn-login-nav { display: none; } /* On cache "Connexion" sur mobile, il est dans le menu */
 }
+
+/* ==========================================
+   DASHBOARD SIDEBAR
+   ========================================== */
+.dash-nav {
+    padding: 12px 15px;
+    border-radius: 10px;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s;
+    margin-bottom: 5px;
+    font-size: 0.95rem;
+}
+.dash-nav:hover {
+    background: rgba(255,255,255,0.05);
+    color: white;
+}
+.dash-nav.active {
+    background: rgba(22, 28, 187, 0.2);
+    color: white;
+    border-left: 3px solid var(--brand-blue);
+}
+
+@media (max-width: 900px) {
+    #dashboardSection > div {
+        flex-direction: column !important;
+    }
+    #dashboardSection > div > div:first-child {
+        width: 100% !important;
+        position: relative !important;
+        top: 0 !important;
+        height: auto !important;
+    }
+}

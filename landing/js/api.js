@@ -1,0 +1,38 @@
+import { API_URL } from './config.js';
+import { getToken } from './auth.js';
+
+async function request(endpoint, options = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    const token = getToken();
+    if (token) headers['Authorization'] = `Bearer ${token}`;
+
+    const response = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        const error = new Error(data.detail || `Erreur ${response.status}`);
+        error.status = response.status;
+        error.data = data;
+        throw error;
+    }
+    return data;
+}
+
+export const api = {
+    // Auth
+    register: (email, password) => request('/auth/register', { method: 'POST', body: JSON.stringify({ email, password }) }),
+    login: (email, password) => request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+    me: () => request('/auth/me'),
+    upgrade: () => request('/auth/upgrade', { method: 'POST' }),
+
+    // Scan
+    scan: (target) => request('/scan', { method: 'POST', body: JSON.stringify({ target }) }),
+
+    // Historique
+    history: () => request('/history'),
+    report: (id) => request(`/history/${id}`),
+
+    // Schedule
+    schedule: () => request('/schedule'),
+    saveSchedule: (target, frequency) => request('/schedule', { method: 'POST', body: JSON.stringify({ target, frequency }) }),
+};

@@ -33,7 +33,7 @@
         </div>
         <div class="menu-links">
             <a href="#console" class="menu-link" id="navScanBtn">Lancer un Scan</a>
-            <a href="#history" class="menu-link" id="navHistoryBtn">Mon Historique</a>
+            <a href="#history" class="menu-link" id="navHistoryBtn">Mon Espace</a>
             <a href="#pricing" class="menu-link" id="navPricingBtn">Tarifs</a>
             <a href="#" class="menu-link">Documentation</a>
         </div>
@@ -68,7 +68,7 @@
         </div>
     </div>
 
-    <!-- HERO SECTION -->
+    <!-- HERO -->
     <section class="hero">
         <div class="hero-content">
             <h1>LE GARDIEN DE VOTRE INFRASTRUCTURE AU SERVICE DE VOTRE SÉCURITÉ.</h1>
@@ -95,6 +95,39 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- FEATURE 1 -->
+    <section class="feature-section">
+        <div class="feature-text">
+            <h2>DÉTECTE L'INDÉTECTABLE.</h2>
+            <p>Notre moteur LLM analyse en temps réel les logs de vos serveurs. Il repère les comportements suspects, identifie les failles et prévient votre équipe avant que la catastrophe n'arrive.</p>
+        </div>
+        <div class="feature-visual glass-card">
+            <div class="mock-terminal">
+                <div class="mock-dot red"></div>
+                <div class="mock-dot yellow"></div>
+                <div class="mock-dot green"></div>
+                <p class="text-red">[ALERTE] Injection SQL détectée sur le port 80 !</p>
+                <p>Action : Blocage de l'IP 192.168.1.99...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURE 2 -->
+    <section class="feature-section reverse">
+        <div class="feature-visual glass-card">
+            <div class="mock-report">
+                <h3>Rapport de Sécurité</h3>
+                <div class="bar"></div>
+                <div class="bar short"></div>
+                <p class="text-green">✅ Aucune faille critique trouvée.</p>
+            </div>
+        </div>
+        <div class="feature-text">
+            <h2>DES RAPPORTS D'EXPERTS, INSTANTANÉMENT.</h2>
+            <p>Marre des scans illisibles ? Cerbervs vous rédige un rapport clair, en français, avec les commandes exactes pour corriger chaque faille.</p>
         </div>
     </section>
 
@@ -128,12 +161,10 @@
                     <p id="summaryText" style="color: var(--text-main); line-height: 1.6; font-size: 1.1rem;"></p>
                 </div>
 
-                                <!-- Actions Prioritaires -->
                 <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a; position: relative; overflow: hidden;">
                     <h3 style="color: white; margin-bottom: 15px;">⚠️ Actions Prioritaires</h3>
                     <div id="actionsText" style="color: var(--text-main); line-height: 1.8;"></div>
                     
-                    <!-- 🆕 Overlay de blocage Actions (BIEN PLACÉ ICI) -->
                     <div id="actionsBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
                         <h3 style="color: white; margin-bottom: 10px;">🔒 Plan d'action réservé</h3>
                         <p style="color: var(--text-muted); margin-bottom: 15px;">Passez à Pro pour découvrir comment corriger vos failles et éviter une cyberattaque.</p>
@@ -141,19 +172,16 @@
                     </div>
                 </div>
 
-                                <!-- Détails Techniques -->
-                <div class="glass-card" style="padding: 0; overflow: hidden; position: relative;">
+                <div class="glass-card" style="padding: 0; overflow: hidden; position: relative; margin-bottom: 20px;">
                     <button id="toggleTech" style="width: 100%; padding: 20px; background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); text-align: left; cursor: pointer; font-size: 1rem; font-weight: bold; display: flex; justify-content: space-between;">
                         <span>🛠️ Détails techniques (Pour les équipes IT)</span>
                         <span id="arrowIcon">▼</span>
                     </button>
                     
-                    <!-- 🆕 Le contenu et le flou sont maintenant DANS le même bloc -->
                     <div id="techDetails" style="display: none; padding: 30px; position: relative;">
                         <div id="reportContent" class="report-content"></div>
                         
-                        <!-- 🆕 Overlay de blocage Détails (Bien placé à l'intérieur) -->
-                        <div id="premiumBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
+                        <div id="premiumBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
                             <h3 style="color: white; margin-bottom: 10px;">🔒 Fonctionnalité Premium</h3>
                             <p style="color: var(--text-muted); margin-bottom: 15px;">Les détails techniques et les commandes de correction sont réservés aux membres Pro.</p>
                             <a href="#pricing" class="btn-primary" style="text-decoration: none;">Passer à Pro</a>
@@ -164,24 +192,98 @@
         </div>
     </section>
 
-    <!-- SECTION HISTORIQUE AVEC GRAPHIQUE -->
-    <section id="historySection" class="feature-section" style="display: none; flex-direction: column; padding-top: 20px;">
-        <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
-            <h2>DASHBOARD DE SUIVI</h2>
-            <p>L'évolution de votre sécurité au fil du temps.</p>
-        </div>
-        
-        <div class="glass-card" style="width: 100%; max-width: 800px; padding: 30px; margin-bottom: 30px; animation: none;">
-            <canvas id="scoreChart"></canvas>
-        </div>
+    <!-- DASHBOARD -->
+    <section id="dashboardSection" style="display: none; width: 100%; min-height: 100vh; padding-top: 100px; padding-bottom: 50px;">
+        <div style="display: flex; max-width: 1400px; margin: 0 auto; gap: 30px; padding: 0 20px;">
+            
+            <div class="glass-card" style="width: 240px; padding: 20px; height: fit-content; position: sticky; top: 100px; animation: none; flex-shrink: 0;">
+                <h3 style="color: white; margin-bottom: 20px; font-size: 1.1rem;">Mon Espace</h3>
+                <div class="dash-nav active" data-tab="overview">📈 Vue d'ensemble</div>
+                <div class="dash-nav" data-tab="auto">⚙️ Scan Automatique</div>
+                <div class="dash-nav" data-tab="history">📜 Historique</div>
+                <div class="dash-nav" data-tab="settings">🔑 Paramètres</div>
+                <button id="closeDashboardBtn" style="margin-top: 30px; width: 100%; background: transparent; border: 1px solid var(--glass-border); color: var(--text-muted); padding: 10px; border-radius: 8px; cursor: pointer;">← Retour au site</button>
+            </div>
 
-        <div class="glass-card" style="width: 100%; max-width: 800px; padding: 40px; animation: none;">
-            <h3 style="color: white; margin-bottom: 20px;">Historique des scans</h3>
-            <div id="historyList"></div>
+            <div style="flex: 1; min-width: 0;">
+                
+                <div id="pane-overview" class="dash-pane">
+                    <h2 style="color: white; margin-bottom: 25px;">Vue d'ensemble</h2>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin-bottom: 30px;">
+                        <div class="glass-card" style="padding: 25px; animation: none; border-left: 4px solid var(--brand-blue);">
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">Score Actuel</p>
+                            <h3 id="kpiScore" style="font-size: 2.5rem; color: white; margin: 0;">--</h3>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">/ 100</p>
+                        </div>
+                        <div class="glass-card" style="padding: 25px; animation: none;">
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">Total Scans</p>
+                            <h3 id="kpiTotalScans" style="font-size: 2.5rem; color: white; margin: 0;">--</h3>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">effectués</p>
+                        </div>
+                        <div class="glass-card" style="padding: 25px; animation: none; border-left: 4px solid #faa61a;">
+                            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">Plan</p>
+                            <h3 id="kpiPlan" style="font-size: 1.8rem; color: #faa61a; margin: 0;">Gratuit</h3>
+                            <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">Passez à Pro</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card" style="padding: 30px; animation: none; margin-bottom: 20px;">
+                        <h3 style="color: white; margin-bottom: 20px;">Évolution de la Sécurité</h3>
+                        <canvas id="scoreChart"></canvas>
+                        
+                        <div id="graphTeaser" style="display: none; margin-top: 20px; padding: 20px; background: rgba(22, 28, 187, 0.1); border: 1px solid var(--brand-blue); border-radius: 10px; text-align: center;">
+                            <h4 style="color: white; margin-bottom: 10px;">🔒 Débloquez le suivi illimité</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Vous voyez vos 3 scans gratuits. Passez à Pro pour l'analyse sur 12 mois.</p>
+                            <a href="#pricing" class="btn-primary" style="text-decoration: none; font-size: 0.9rem; padding: 10px 20px;">Passer à Pro</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-auto" class="dash-pane" style="display: none;">
+                    <h2 style="color: white; margin-bottom: 25px;">Scan Automatique</h2>
+                    <div class="glass-card" style="padding: 40px; animation: none; position: relative;">
+                        <p style="color: var(--text-muted); margin-bottom: 30px;">Planifiez des scans réguliers pour surveiller votre infrastructure en continu.</p>
+                        
+                        <label style="color: white; display: block; margin-bottom: 10px; font-weight: 600;">Cible (URL ou IP)</label>
+                        <input type="text" id="autoTarget" class="input-scan" style="width: 100%; margin-bottom: 20px;" placeholder="ex: monsite.com">
+                        
+                        <label style="color: white; display: block; margin-bottom: 10px; font-weight: 600;">Fréquence</label>
+                        <select id="autoFrequency" style="width: 100%; padding: 15px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; margin-bottom: 25px; outline: none; font-family: inherit;">
+                            <option value="disabled">Désactivé</option>
+                            <option value="daily">Tous les jours</option>
+                            <option value="weekly">Toutes les semaines</option>
+                            <option value="monthly">Tous les mois</option>
+                        </select>
+                        
+                        <button id="saveScheduleBtn" class="btn-primary">💾 Enregistrer la planification</button>
+
+                        <div id="autoPremiumBlur" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; border-radius: 30px;">
+                            <h3 style="color: white; margin-bottom: 10px;">🔒 Fonctionnalité Premium</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 15px;">Le scan automatique est réservé aux membres Pro.</p>
+                            <a href="#pricing" class="btn-primary" style="text-decoration: none;">Passer à Pro</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="pane-history" class="dash-pane" style="display: none;">
+                    <h2 style="color: white; margin-bottom: 25px;">Historique des scans</h2>
+                    <div class="glass-card" style="padding: 40px; animation: none;">
+                        <div id="historyList"></div>
+                    </div>
+                </div>
+
+                <div id="pane-settings" class="dash-pane" style="display: none;">
+                    <h2 style="color: white; margin-bottom: 25px;">Paramètres du compte</h2>
+                    <div class="glass-card" style="padding: 40px; animation: none;">
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Gestion du compte à venir.</p>
+                    </div>
+                </div>
+
+            </div>
         </div>
     </section>
 
-    <!-- SECTION TARIFS -->
+    <!-- TARIFS -->
     <section id="pricingSection" class="feature-section" style="display: none; flex-direction: column; padding-top: 20px;">
         <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
             <h2>TARIFS</h2>
@@ -213,7 +315,7 @@
                     <li>✅ Dashboard & Graphiques</li>
                     <li>✅ Scan automatique & Alertes</li>
                 </ul>
-                <button class="btn-primary" style="width: 100%;" onclick="upgradeToPro()">Passer à Pro</button>
+                <button id="upgradeBtn" class="btn-primary" style="width: 100%;">Passer à Pro</button>
             </div>
         </div>
     </section>
@@ -238,331 +340,7 @@
         <div class="footer-watermark"><h1>CERBERVS</h1></div>
     </footer>
 
-    <!-- SCRIPT UNIFIÉ -->
-    <script>
-        // Variables globales
-        const consoleSection = document.getElementById('console');
-        const historySection = document.getElementById('historySection');
-        const pricingSection = document.getElementById('pricingSection');
-        const fullscreenMenu = document.getElementById('fullscreenMenu');
-        const token = localStorage.getItem('cerberus_token');
-        let isPro = false;
-        let myChart = null;
-
-        // 1. INITIALISATION
-        async function initUser() {
-            // Si pas de token, on est un invité (mode essai gratuit)
-            if (!token) {
-                document.getElementById('premiumBlur').style.display = 'flex';
-                document.getElementById('actionsBlur').style.display = 'flex';
-                return;
-            }
-            
-            document.getElementById('openLoginBtn').innerText = "Déconnexion";
-            document.getElementById('openLoginBtn').onclick = () => { localStorage.clear(); window.location.reload(); };
-            document.getElementById('openLoginBtn2').innerText = "Déconnexion";
-            document.getElementById('openLoginBtn2').onclick = () => { localStorage.clear(); window.location.reload(); };
-
-            try {
-                const res = await fetch('http://127.0.0.1:8000/auth/me', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (res.ok) {
-                    const user = await res.json();
-                    isPro = user.is_pro;
-                    
-                    const premiumBlur = document.getElementById('premiumBlur');
-                    const actionsBlur = document.getElementById('actionsBlur'); // 🆕
-                    
-                    if (isPro) {
-                        premiumBlur.style.display = 'none';
-                        actionsBlur.style.display = 'none'; // 🆕 On cache si Pro
-                    } else {
-                        premiumBlur.style.display = 'flex';
-                        actionsBlur.style.display = 'flex'; // 🆕 On affiche si Gratuit
-                    }
-                }
-            } catch (e) { console.log("Erreur auth me"); }
-        }
-        initUser();
-
-        // 2. MENU ET NAVIGATION
-        document.getElementById('menuBtn').addEventListener('click', () => fullscreenMenu.classList.add('show'));
-        document.getElementById('closeMenuBtn').addEventListener('click', () => fullscreenMenu.classList.remove('show'));
-
-        document.getElementById('navScanBtn').addEventListener('click', (e) => {
-            e.preventDefault();
-            historySection.style.display = 'none'; pricingSection.style.display = 'none'; consoleSection.style.display = 'flex';
-            fullscreenMenu.classList.remove('show');
-        });
-        document.getElementById('navPricingBtn').addEventListener('click', (e) => {
-            e.preventDefault();
-            historySection.style.display = 'none'; consoleSection.style.display = 'none'; pricingSection.style.display = 'flex';
-            fullscreenMenu.classList.remove('show');
-        });
-
-        // 3. GESTION DU SCAN (Gratuit pour invités + Blocage IP)
-        const check = document.getElementById('authCheck');
-        const btn = document.getElementById('scanBtn');
-        
-                // 🆕 Gestion du menu déroulant des détails techniques
-        const toggleTech = document.getElementById('toggleTech');
-        const techDetails = document.getElementById('techDetails');
-        const arrowIcon = document.getElementById('arrowIcon');
-
-        toggleTech.addEventListener('click', () => {
-            const isHidden = techDetails.style.display === 'none';
-            techDetails.style.display = isHidden ? 'block' : 'none';
-            arrowIcon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-        });
-
-        check.addEventListener('change', () => {
-            btn.disabled = !check.checked;
-            btn.style.opacity = check.checked ? '1' : '0.5';
-        });
-
-        btn.addEventListener('click', async () => {
-            const target = document.getElementById('targetInput').value;
-            
-            // 🆕 Vérification locale (si l'invité a déjà utilisé son essai sur ce navigateur)
-            if (!token && localStorage.getItem('cerberus_trial_used') === 'true') {
-                alert("Vous avez déjà utilisé votre essai gratuit. Veuillez créer un compte pour continuer.");
-                openModal(false);
-                return;
-            }
-
-            btn.disabled = true;
-            btn.innerHTML = "⏳ Scan en cours...";
-            document.getElementById('resultsArea').style.display = 'none';
-            
-            try {
-                const headers = { 'Content-Type': 'application/json' };
-                if (token) headers['Authorization'] = `Bearer ${token}`;
-
-                const response = await fetch('http://127.0.0.1:8000/scan', {
-                    method: 'POST',
-                    headers: headers,
-                    body: JSON.stringify({ target })
-                });
-                const data = await response.json();
-
-                // 🆕 Gestion de l'erreur 403 (Soit limite atteinte, soit IP déjà utilisée)
-                if (response.status === 403) {
-                    alert(data.detail);
-                    if (data.detail.includes("essai gratuit")) {
-                        localStorage.setItem('cerberus_trial_used', 'true');
-                    }
-                    consoleSection.style.display = 'none'; pricingSection.style.display = 'flex';
-                    return;
-                }
-
-                if (response.ok && data.report) {
-                    const report = data.report;
-                    const scoreMatch = report.match(/\[SCORE\]\s*([\s\S]*?)(?=\[|$)/);
-                    const summaryMatch = report.match(/\[RESUME\]\s*([\s\S]*?)(?=\[|$)/);
-                    const actionsMatch = report.match(/\[ACTIONS_PRIORITAIRES\]\s*([\s\S]*?)(?=\[|$)/);
-                    const detailsMatch = report.match(/\[DETAILS_TECHNIQUES\]\s*([\s\S]*)/);
-
-                    let score = 50;
-                    if (scoreMatch) { const num = parseInt(scoreMatch[1].match(/\d+/)); if (!isNaN(num)) score = num; }
-                    document.getElementById('scoreValue').innerText = score;
-                    if (score < 50) document.getElementById('scoreValue').style.color = "#ff4b4b";
-                    else if (score < 80) document.getElementById('scoreValue').style.color = "#faa61a";
-                    else document.getElementById('scoreValue').style.color = "#27c93f";
-
-                                        if (summaryMatch) document.getElementById('summaryText').innerText = summaryMatch[1].trim();
-                    if (actionsMatch) document.getElementById('actionsText').innerHTML = marked.parse(actionsMatch[1].trim());
-                    if (detailsMatch) document.getElementById('reportContent').innerHTML = marked.parse(detailsMatch[1].trim());
-                    
-                    // 🆕 On réaffiche les flous si on n'est pas pro
-                    if (!isPro) {
-                        document.getElementById('actionsBlur').style.display = 'flex';
-                        document.getElementById('premiumBlur').style.display = 'flex';
-                    } else {
-                        document.getElementById('actionsBlur').style.display = 'none';
-                        document.getElementById('premiumBlur').style.display = 'none';
-                    }
-
-                    document.getElementById('resultsArea').style.display = 'block';
-                    
-                    // 🆕 Si c'était un invité, on marque son navigateur localement
-                    if (!token) {
-                        localStorage.setItem('cerberus_trial_used', 'true');
-                    }
-
-                    document.getElementById('resultsArea').style.display = 'block';
-                }
-            } catch (error) { alert("Erreur API. L'API est-elle lancée ?"); }
-            finally { btn.innerHTML = "🚀 Lancer le Scan"; check.dispatchEvent(new Event('change')); }
-        });
-
-        // 4. GESTION DE L'HISTORIQUE ET DU GRAPHIQUE
-        document.getElementById('navHistoryBtn').addEventListener('click', async (e) => {
-            e.preventDefault();
-            fullscreenMenu.classList.remove('show');
-            
-            if (!token) { alert("Connectez-vous pour voir votre historique."); openModal(false); return; }
-
-            consoleSection.style.display = 'none'; pricingSection.style.display = 'none'; historySection.style.display = 'flex';
-            const historyList = document.getElementById('historyList');
-            historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Chargement...</p>';
-
-            try {
-                const response = await fetch('http://127.0.0.1:8000/history', {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                
-                if (response.status === 403) {
-                    historySection.style.display = 'none'; pricingSection.style.display = 'flex';
-                    alert("L'historique et le dashboard sont des fonctionnalités Premium.");
-                    return;
-                }
-
-                if (response.ok) {
-                    const scans = await response.json();
-                    if (scans.length === 0) {
-                        historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Aucun scan dans votre historique.</p>';
-                        return;
-                    }
-                    
-                    const labels = [];
-                    const dataScores = [];
-                    historyList.innerHTML = '';
-                    
-                    scans.forEach(scan => {
-                        const [id, target, date, score] = scan;
-                        labels.push(date.split(' ')[0]);
-                        dataScores.push(score);
-
-                        const card = document.createElement('div');
-                        card.className = 'glass-card';
-                        card.style.padding = '20px';
-                        card.style.marginBottom = '15px';
-                        card.style.borderLeft = '4px solid var(--brand-blue)';
-                        card.innerHTML = `
-                            <div style="display: flex; justify-content: space-between; align-items: center;">
-                                <div>
-                                    <h3 style="color: white; margin-bottom: 5px;">🎯 ${target}</h3>
-                                    <p style="color: var(--text-muted); font-size: 0.9rem;">${date}</p>
-                                </div>
-                                <div style="font-size: 1.5rem; font-weight: bold; color: ${score < 50 ? '#ff4b4b' : (score < 80 ? '#faa61a' : '#27c93f')};">
-                                    ${score}/100
-                                </div>
-                            </div>
-                            <button style="margin-top: 15px; background: var(--brand-blue); color: white; border: none; padding: 8px 15px; border-radius: 5px; font-weight: bold; cursor: pointer;">Voir le rapport</button>
-                        `;
-                        
-                        card.querySelector('button').addEventListener('click', async () => {
-                            const detailRes = await fetch(`http://127.0.0.1:8000/history/${id}`, {
-                                headers: { 'Authorization': `Bearer ${token}` }
-                            });
-                            if (detailRes.ok) {
-                                const data = await detailRes.json();
-                                document.getElementById('modalReportContent').innerHTML = marked.parse(data.report);
-                                document.getElementById('reportModal').style.display = "flex";
-                            }
-                        });
-                        historyList.appendChild(card);
-                    });
-
-                    if (myChart) { myChart.destroy(); }
-                    const ctx = document.getElementById('scoreChart').getContext('2d');
-                    myChart = new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: labels,
-                            datasets: [{
-                                label: 'Score de Sécurité',
-                                data: dataScores,
-                                borderColor: '#161cbb',
-                                backgroundColor: 'rgba(22, 28, 187, 0.2)',
-                                borderWidth: 3,
-                                pointBackgroundColor: '#fff',
-                                pointBorderColor: '#161cbb',
-                                pointRadius: 5,
-                                tension: 0.3,
-                                fill: true
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            plugins: { legend: { labels: { color: 'white' } } },
-                            scales: {
-                                y: { beginAtZero: true, max: 100, ticks: { color: '#a0a5b5' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-                                x: { ticks: { color: '#a0a5b5' }, grid: { display: false } }
-                            }
-                        }
-                    });
-                }
-            } catch (error) {
-                historyList.innerHTML = '<p style="text-align: center; color: #ff4b4b;">Erreur de connexion.</p>';
-            }
-        });
-
-        // 5. AUTHENTIFICATION & MODALES
-        const modal = document.getElementById('authModal');
-        const authForm = document.getElementById('authForm');
-        let isRegisterMode = false;
-
-        function openModal(register = false) {
-            isRegisterMode = register;
-            document.getElementById('modalTitle').innerText = register ? "Créer un compte" : "Connexion";
-            document.getElementById('submitAuthBtn').innerText = register ? "S'inscrire" : "Entrer";
-            document.getElementById('toggleAuthText').innerText = register ? "Déjà un compte ?" : "Pas encore de compte ?";
-            document.getElementById('toggleAuthLink').innerText = register ? "Se connecter" : "S'inscrire";
-            modal.style.display = "flex";
-            fullscreenMenu.classList.remove('show');
-        }
-
-        document.getElementById('openLoginBtn').addEventListener('click', () => openModal(false));
-        document.getElementById('openLoginBtn2').addEventListener('click', () => openModal(false));
-        document.getElementById('closeModalBtn').addEventListener('click', () => modal.style.display = "none");
-        document.getElementById('toggleAuthLink').addEventListener('click', (e) => { e.preventDefault(); isRegisterMode = !isRegisterMode; openModal(isRegisterMode); });
-
-        authForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const email = document.getElementById('emailInput').value;
-            const password = document.getElementById('passwordInput').value;
-            const endpoint = isRegisterMode ? '/auth/register' : '/auth/login';
-            
-            try {
-                const response = await fetch(`http://127.0.0.1:8000${endpoint}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    localStorage.setItem('cerberus_token', data.access_token);
-                    localStorage.setItem('cerberus_user', email);
-                    window.location.reload();
-                } else {
-                    alert("Erreur : " + data.detail);
-                }
-            } catch (error) { alert("Impossible de joindre l'API."); }
-        });
-
-        // 6. UPGRADE PRO (Simulation)
-        async function upgradeToPro() {
-            if (!token) { alert("Connectez-vous d'abord."); return; }
-            try {
-                const response = await fetch('http://127.0.0.1:8000/auth/upgrade', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (response.ok) {
-                    alert("Félicitations, vous êtes maintenant membre Pro ! Reconnectez-vous pour voir les changements.");
-                    localStorage.clear();
-                    window.location.reload();
-                }
-            } catch (error) { alert("Erreur de connexion."); }
-        }
-
-        document.getElementById('closeReportModalBtn').addEventListener('click', () => document.getElementById('reportModal').style.display = "none");
-        window.addEventListener('click', (e) => { 
-            if (e.target === modal) modal.style.display = "none"; 
-            if (e.target === document.getElementById('reportModal')) document.getElementById('reportModal').style.display = "none";
-        });
-    </script>
+    <!-- Point d'entrée unique -->
+    <script type="module" src="js/main.js"></script>
 </body>
 </html>
