@@ -17,7 +17,7 @@
     <nav class="navbar">
         <div class="nav-left">
             <img src="logo.png" alt="Logo" class="nav-logo">
-            <span class="nav-brand">CERBERUS</span>
+            <span class="nav-brand">CERBERVS</span>
         </div>
         <div class="nav-right">
             <button class="btn-login-nav" id="openLoginBtn">Connexion</button>
@@ -71,8 +71,8 @@
     <!-- HERO SECTION -->
     <section class="hero">
         <div class="hero-content">
-            <h1>L'INTELLIGENCE ARTIFICIELLE AU SERVICE DE VOTRE SÉCURITÉ.</h1>
-            <p>Détectez les vulnérabilités, anticipez les menaces et protégez vos données avec une IA autonome. Cerberus veille sur vous, 24h/24.</p>
+            <h1>LE GARDIEN DE VOTRE INFRASTRUCTURE AU SERVICE DE VOTRE SÉCURITÉ.</h1>
+            <p>Détectez les vulnérabilités, anticipez les menaces et protégez vos données avec une IA autonome et des experts. Cerbervs veille sur vous, 24h/24.</p>
             <div class="cta-group">
                 <a href="#console" class="btn-large btn-primary">Lancer un scan gratuit</a>
                 <a href="#pricing" class="btn-large btn-secondary">Voir les tarifs</a>
@@ -84,10 +84,10 @@
                             <span class="dot red"></span>
                             <span class="dot yellow"></span>
                             <span class="dot green"></span>
-                            <span class="mockup-title">cerberus -- scan</span>
+                            <span class="mockup-title">cerbervs -- scan</span>
                         </div>
                         <div class="mockup-body">
-                            <p>[+] Initialisation de Cerberus AI...</p>
+                            <p>[+] Initialisation de Cerbervs AI...</p>
                             <p>[+] Scan Nmap en cours...</p>
                             <p class="alert">[ALERTE] Vulnérabilité critique détectée !</p>
                             <p class="success">[OK] Rapport généré par l'IA.</p>
@@ -102,7 +102,7 @@
     <section id="console" class="feature-section" style="flex-direction: column; padding-top: 20px;">
         <div class="feature-text" style="text-align: center; margin-bottom: 30px; width: 100%;">
             <h2>CONSOLE DE SCAN</h2>
-            <p>Testez la puissance de Cerberus en temps réel.</p>
+            <p>Testez la puissance de Cerbervs en temps réel.</p>
         </div>
         
         <div class="glass-card" style="width: 100%; max-width: 800px; padding: 40px; animation: none;">
@@ -128,24 +128,36 @@
                     <p id="summaryText" style="color: var(--text-main); line-height: 1.6; font-size: 1.1rem;"></p>
                 </div>
 
-                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a;">
+                                <!-- Actions Prioritaires -->
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a; position: relative; overflow: hidden;">
                     <h3 style="color: white; margin-bottom: 15px;">⚠️ Actions Prioritaires</h3>
                     <div id="actionsText" style="color: var(--text-main); line-height: 1.8;"></div>
+                    
+                    <!-- 🆕 Overlay de blocage Actions (BIEN PLACÉ ICI) -->
+                    <div id="actionsBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
+                        <h3 style="color: white; margin-bottom: 10px;">🔒 Plan d'action réservé</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 15px;">Passez à Pro pour découvrir comment corriger vos failles et éviter une cyberattaque.</p>
+                        <a href="#pricing" class="btn-primary" style="text-decoration: none;">Voir les Offres</a>
+                    </div>
                 </div>
 
+                                <!-- Détails Techniques -->
                 <div class="glass-card" style="padding: 0; overflow: hidden; position: relative;">
                     <button id="toggleTech" style="width: 100%; padding: 20px; background: rgba(0,0,0,0.2); border: none; color: var(--text-muted); text-align: left; cursor: pointer; font-size: 1rem; font-weight: bold; display: flex; justify-content: space-between;">
                         <span>🛠️ Détails techniques (Pour les équipes IT)</span>
                         <span id="arrowIcon">▼</span>
                     </button>
-                    <div id="techDetails" style="display: none; padding: 30px;">
+                    
+                    <!-- 🆕 Le contenu et le flou sont maintenant DANS le même bloc -->
+                    <div id="techDetails" style="display: none; padding: 30px; position: relative;">
                         <div id="reportContent" class="report-content"></div>
-                    </div>
-                    <!-- Overlay de blocage Premium -->
-                    <div id="premiumBlur" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(5px); background: rgba(6, 8, 20, 0.7); z-index: 10; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
-                        <h3 style="color: white; margin-bottom: 10px;">🔒 Fonctionnalité Premium</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 15px;">Les détails techniques et les commandes de correction sont réservés aux membres Pro.</p>
-                        <a href="#pricing" class="btn-primary" style="text-decoration: none;">Passer à Pro</a>
+                        
+                        <!-- 🆕 Overlay de blocage Détails (Bien placé à l'intérieur) -->
+                        <div id="premiumBlur" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;">
+                            <h3 style="color: white; margin-bottom: 10px;">🔒 Fonctionnalité Premium</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 15px;">Les détails techniques et les commandes de correction sont réservés aux membres Pro.</p>
+                            <a href="#pricing" class="btn-primary" style="text-decoration: none;">Passer à Pro</a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -184,8 +196,9 @@
                     <li>✅ 1 essai gratuit (sans compte)</li>
                     <li>✅ 3 scans par mois (compte)</li>
                     <li>✅ Score & Synthèse IA</li>
+                    <li>❌ Actions Prioritaires</li>
                     <li>❌ Détails Techniques (CVE)</li>
-                    <li>❌ Historique & Graphiques</li>
+                    <li>❌ Dashboard & Scan Auto</li>
                 </ul>
                 <button class="btn-secondary" style="width: 100%;" disabled>Plan Actuel</button>
             </div>
@@ -195,9 +208,10 @@
                 <div style="font-size: 3rem; font-weight: 900; color: white; margin-bottom: 20px;">49€<span style="font-size: 1rem; color: var(--text-muted);">/mois</span></div>
                 <ul style="list-style: none; padding: 0; color: var(--text-main); line-height: 2; margin-bottom: 30px; text-align: left;">
                     <li>✅ Scans illimités</li>
+                    <li>✅ Plan d'action complet</li>
                     <li>✅ Détails Techniques (CVE)</li>
                     <li>✅ Dashboard & Graphiques</li>
-                    <li>✅ Alertes en temps réel</li>
+                    <li>✅ Scan automatique & Alertes</li>
                 </ul>
                 <button class="btn-primary" style="width: 100%;" onclick="upgradeToPro()">Passer à Pro</button>
             </div>
@@ -210,7 +224,7 @@
             <div class="footer-left">
                 <div class="footer-brand">
                     <img src="logo.png" alt="Logo Cerberus" class="footer-logo-img">
-                    <span>CERBERUS</span>
+                    <span>CERBERVS</span>
                 </div>
                 <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 10px;">Conçu avec passion et l'aide d'une IA.</p>
             </div>
@@ -221,7 +235,7 @@
                 <div class="link-col"><h4>Politiques</h4><a href="#">Conditions</a><a href="#">Confidentialité</a><a href="#">Cookies</a></div>
             </div>
         </div>
-        <div class="footer-watermark"><h1>CERBERUS</h1></div>
+        <div class="footer-watermark"><h1>CERBERVS</h1></div>
     </footer>
 
     <!-- SCRIPT UNIFIÉ -->
@@ -239,7 +253,8 @@
         async function initUser() {
             // Si pas de token, on est un invité (mode essai gratuit)
             if (!token) {
-                document.getElementById('premiumBlur').style.display = 'flex'; // Bloque les détails
+                document.getElementById('premiumBlur').style.display = 'flex';
+                document.getElementById('actionsBlur').style.display = 'flex';
                 return;
             }
             
@@ -257,10 +272,14 @@
                     isPro = user.is_pro;
                     
                     const premiumBlur = document.getElementById('premiumBlur');
-                    if (!isPro) {
-                        premiumBlur.style.display = 'flex';
-                    } else {
+                    const actionsBlur = document.getElementById('actionsBlur'); // 🆕
+                    
+                    if (isPro) {
                         premiumBlur.style.display = 'none';
+                        actionsBlur.style.display = 'none'; // 🆕 On cache si Pro
+                    } else {
+                        premiumBlur.style.display = 'flex';
+                        actionsBlur.style.display = 'flex'; // 🆕 On affiche si Gratuit
                     }
                 }
             } catch (e) { console.log("Erreur auth me"); }
@@ -351,9 +370,20 @@
                     else if (score < 80) document.getElementById('scoreValue').style.color = "#faa61a";
                     else document.getElementById('scoreValue').style.color = "#27c93f";
 
-                    if (summaryMatch) document.getElementById('summaryText').innerText = summaryMatch[1].trim();
+                                        if (summaryMatch) document.getElementById('summaryText').innerText = summaryMatch[1].trim();
                     if (actionsMatch) document.getElementById('actionsText').innerHTML = marked.parse(actionsMatch[1].trim());
                     if (detailsMatch) document.getElementById('reportContent').innerHTML = marked.parse(detailsMatch[1].trim());
+                    
+                    // 🆕 On réaffiche les flous si on n'est pas pro
+                    if (!isPro) {
+                        document.getElementById('actionsBlur').style.display = 'flex';
+                        document.getElementById('premiumBlur').style.display = 'flex';
+                    } else {
+                        document.getElementById('actionsBlur').style.display = 'none';
+                        document.getElementById('premiumBlur').style.display = 'none';
+                    }
+
+                    document.getElementById('resultsArea').style.display = 'block';
                     
                     // 🆕 Si c'était un invité, on marque son navigateur localement
                     if (!token) {
