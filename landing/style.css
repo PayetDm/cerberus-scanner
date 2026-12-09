@@ -3,7 +3,7 @@
    ========================================== */
 :root {
     --bg-dark: #060814;
-    --bg-gradient: radial-gradient(circle at 50% 0%, #111533 0%, #060814 80%);
+    --bg-gradient: radial-gradient(circle at 60% 0%, #24120d5b 0%, #211593 80%);
     --text-main: #ffffff;
     --text-muted: #a0a5b5;
     
@@ -332,8 +332,8 @@ body {
 }
 
 .btn-primary:hover {
-    background: #111688;
-    box-shadow: 0 0 30px rgba(22, 28, 187, 0.7);
+    background: #4c211a;
+    box-shadow: 0 0 30px rgba(57, 14, 14, 0.7);
     transform: translateY(-2px);
 }
 
@@ -517,8 +517,8 @@ body {
 
 .footer-watermark h1 {
     font-size: 15vw; /* Prend toute la largeur */
-    font-weight: 900;
-    color: rgba(255, 255, 255, 0.04); /* À peine visible, effet eau */
+    font-weight: 850;
+    color: rgba(255, 255, 255, 0.09); /* À peine visible, effet eau */
     line-height: 0.8;
     margin-bottom: -2vw; /* Colle le texte en bas */
     text-transform: uppercase;

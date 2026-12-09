@@ -20,7 +20,14 @@ MODEL = "openai/gpt-oss-120b"
 
 def run_nmap(target):
     try:
-        result = subprocess.run(["nmap", "-sV", "-T4", target], capture_output=True, text=True, check=True, timeout=300)
+        # Ajout de -Pn pour contourner les pare-feux qui bloquent le ping
+        result = subprocess.run(
+            ["nmap", "-sV", "-T4", "-Pn", target], 
+            capture_output=True, 
+            text=True, 
+            check=True, 
+            timeout=300
+        )
         return result.stdout
     except Exception as e:
         return f"Erreur Nmap : {e}"
