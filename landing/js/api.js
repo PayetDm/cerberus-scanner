@@ -35,4 +35,9 @@ export const api = {
     // Schedule
     schedule: () => request('/schedule'),
     saveSchedule: (target, frequency) => request('/schedule', { method: 'POST', body: JSON.stringify({ target, frequency }) }),
+
+    // 🆕 Assets (Inventaire des sites)
+    assets: () => request('/assets'),
+    addAsset: (target) => request('/assets', { method: 'POST', body: JSON.stringify({ target }) }),
+    deleteAsset: (id) => request(`/assets/${id}`, { method: 'DELETE' }),
 };

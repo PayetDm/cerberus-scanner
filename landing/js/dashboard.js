@@ -30,6 +30,9 @@ export function initDashboard() {
     // --- Bouton "Enregistrer la planification" ---
     document.getElementById('saveScheduleBtn')?.addEventListener('click', saveSchedule);
 
+    // 🆕 Initialisation de l'inventaire des assets
+    initAssets();
+
     // --- Charge les données dès l'arrivée sur la page ---
     openDashboard();
 }
@@ -38,6 +41,7 @@ async function openDashboard() {
     updatePremiumUI();
     await loadDashboardData();
     await loadScheduleData();
+    await loadAssets(); // 🆕 Charger l'inventaire
 }
 
 function updatePremiumUI() {
@@ -45,7 +49,7 @@ function updatePremiumUI() {
     const graphTeaser = document.getElementById('graphTeaser');
     const autoPremiumBlur = document.getElementById('autoPremiumBlur');
 
-    if (!kpiPlan) return; // Sécurité si on n'est pas sur la bonne page
+    if (!kpiPlan) return;
 
     if (isPro) {
         kpiPlan.innerText = "Pro";
@@ -197,5 +201,80 @@ async function saveSchedule() {
         alert("✅ Planification enregistrée !");
     } catch (error) {
         alert("Erreur : " + error.message);
+    }
+}
+
+// ==========================================
+// INVENTAIRE DES ASSETS (MES SITES)
+// ==========================================
+function initAssets() {
+    document.getElementById('addAssetBtn')?.addEventListener('click', async () => {
+        const input = document.getElementById('newAssetInput');
+        const target = input.value.trim();
+        if (!target) return;
+
+        try {
+            await api.addAsset(target);
+            input.value = '';
+            await loadAssets();
+        } catch (error) {
+            alert("Erreur : " + error.message);
+        }
+    });
+}
+
+async function loadAssets() {
+    const assetsList = document.getElementById('assetsList');
+    if (!assetsList) return;
+
+    try {
+        const assets = await api.assets();
+        
+        if (assets.length === 0) {
+            assetsList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">Aucun site déclaré. Ajoutez votre premier site ci-dessus.</p>';
+            return;
+        }
+
+        assetsList.innerHTML = '';
+        assets.forEach(asset => {
+            const card = document.createElement('div');
+            card.style.cssText = 'padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;';
+            
+            const scoreColor = asset.last_score === null ? '#666' : 
+                              (asset.last_score < 50 ? '#ff4b4b' : 
+                              (asset.last_score < 80 ? '#faa61a' : '#27c93f'));
+            
+            const scoreDisplay = asset.last_score === null ? "Non scanné" : `${asset.last_score}/100`;
+            
+            card.innerHTML = `
+                <div>
+                    <p style="color: white; font-weight: bold; font-size: 1.1rem; margin-bottom: 5px;">🌐 ${asset.target}</p>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">
+                        Ajouté le ${asset.date_added}
+                        ${asset.last_scan_date ? ` • Dernier scan : ${asset.last_scan_date}` : ''}
+                    </p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="font-size: 1.2rem; font-weight: bold; color: ${scoreColor};">
+                        ${scoreDisplay}
+                    </div>
+                    <button data-delete="${asset.id}" style="background: transparent; color: #ff4b4b; border: 1px solid #ff4b4b; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;">Supprimer</button>
+                </div>
+            `;
+            
+            card.querySelector('button').addEventListener('click', async () => {
+                if (!confirm(`Supprimer ${asset.target} de votre inventaire ?`)) return;
+                try {
+                    await api.deleteAsset(asset.id);
+                    await loadAssets();
+                } catch (error) {
+                    alert("Erreur : " + error.message);
+                }
+            });
+            
+            assetsList.appendChild(card);
+        });
+    } catch (error) {
+        assetsList.innerHTML = '<p style="text-align: center; color: #ff4b4b;">Erreur de chargement.</p>';
     }
 }

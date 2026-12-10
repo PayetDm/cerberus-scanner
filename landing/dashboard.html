@@ -78,6 +78,7 @@
             <div class="glass-card" style="width: 240px; padding: 20px; height: fit-content; position: sticky; top: 100px; animation: none; flex-shrink: 0;">
                 <h3 style="color: white; margin-bottom: 20px; font-size: 1.1rem;">Mon Espace</h3>
                 <div class="dash-nav active" data-tab="overview">📈 Vue d'ensemble</div>
+                <div class="dash-nav" data-tab="sites">🌐 Mes Sites</div>
                 <div class="dash-nav" data-tab="auto">⚙️ Scan Automatique</div>
                 <div class="dash-nav" data-tab="history">📜 Historique</div>
                 <div class="dash-nav" data-tab="settings">🔑 Paramètres</div>
@@ -115,6 +116,23 @@
                             <h4 style="color: white; margin-bottom: 10px;">🔒 Débloquez le suivi illimité</h4>
                             <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 15px;">Vous voyez vos 3 scans gratuits. Passez à Pro pour l'analyse sur 12 mois.</p>
                             <a href="index.html#pricing" class="btn-primary" style="text-decoration: none; font-size: 0.9rem; padding: 10px 20px;">Passer à Pro</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PANNEAU : MES SITES (Inventaire) -->
+                <div id="pane-sites" class="dash-pane" style="display: none;">
+                    <h2 style="color: white; margin-bottom: 25px;">Mes Sites</h2>
+                    <div class="glass-card" style="padding: 40px; animation: none; margin-bottom: 20px;">
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Déclarez ici les sites que Cerbervs doit surveiller.</p>
+                        
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 30px;">
+                            <input type="text" id="newAssetInput" class="input-scan" placeholder="ex: monsite.com" style="flex: 1; min-width: 250px;">
+                            <button id="addAssetBtn" class="btn-primary">➕ Ajouter le site</button>
+                        </div>
+
+                        <div id="assetsList">
+                            <p style="text-align: center; color: var(--text-muted);">Chargement...</p>
                         </div>
                     </div>
                 </div>

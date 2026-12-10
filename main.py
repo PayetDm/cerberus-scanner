@@ -10,14 +10,15 @@ from jose import jwt, JWTError
 from scanner import perform_full_scan
 from database import (
     save_scan, get_all_scans, get_scan_report, count_user_scans,
-    has_used_trial, record_trial_scan
+    has_used_trial, record_trial_scan, get_schedule, save_schedule,
+    add_asset, remove_asset, get_user_assets  # 🆕
 )
 from auth import (
     UserCreate, Token, get_password_hash, verify_password, 
     create_access_token, get_current_user, DB_FILE, SECRET_KEY, ALGORITHM
 )
 
-app = FastAPI(title="Cerberus AI API")
+app = FastAPI(title="Cerbervs AI API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -143,6 +144,48 @@ def launch_scan(
         save_scan(current_user["email"], result["target"], score, result["report"])
 
     return result
+
+# ==========================================
+# ROUTES DES ASSETS (INVENTAIRE)
+# ==========================================
+class AssetRequest(BaseModel):
+    target: str
+
+@app.get("/assets")
+def list_assets(current_user: dict = Depends(get_current_user)):
+    assets = get_user_assets(current_user["email"])
+    # Convertir en liste de dicts pour un JSON propre
+    return [
+        {
+            "id": a[0],
+            "target": a[1],
+            "date_added": a[2],
+            "last_score": a[3],
+            "last_scan_date": a[4]
+        }
+        for a in assets
+    ]
+
+@app.post("/assets")
+def create_asset(request: AssetRequest, current_user: dict = Depends(get_current_user)):
+    if not current_user["is_pro"]:
+        # On peut imaginer une limite : gratuit = 1 site, pro = illimité
+        existing = get_user_assets(current_user["email"])
+        if len(existing) >= 1:
+            raise HTTPException(status_code=403, detail="Limite gratuite : 1 site. Passez à Pro pour ajouter plus de sites.")
+    
+    asset_id = add_asset(current_user["email"], request.target)
+    if asset_id is None:
+        raise HTTPException(status_code=400, detail="Ce site est déjà dans votre inventaire.")
+    
+    return {"id": asset_id, "message": "Site ajouté avec succès."}
+
+@app.delete("/assets/{asset_id}")
+def delete_asset(asset_id: int, current_user: dict = Depends(get_current_user)):
+    success = remove_asset(current_user["email"], asset_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return {"message": "Site supprimé."}
 
 # ==========================================
 # ROUTES D'HISTORIQUE
