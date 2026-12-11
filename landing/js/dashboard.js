@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { isLoggedIn } from './auth.js';
+import { showConfirm } from './ui.js';
 
 let myChart = null;
 let isPro = false;
@@ -30,7 +31,7 @@ export function initDashboard() {
     // --- Bouton "Enregistrer la planification" ---
     document.getElementById('saveScheduleBtn')?.addEventListener('click', saveSchedule);
 
-    // 🆕 Initialisation de l'inventaire des assets
+    // --- Initialisation de l'inventaire des assets ---
     initAssets();
 
     // --- Charge les données dès l'arrivée sur la page ---
@@ -41,7 +42,7 @@ async function openDashboard() {
     updatePremiumUI();
     await loadDashboardData();
     await loadScheduleData();
-    await loadAssets(); // 🆕 Charger l'inventaire
+    await loadAssets();
 }
 
 function updatePremiumUI() {
@@ -236,7 +237,15 @@ async function loadAssets() {
         }
 
         assetsList.innerHTML = '';
-                assets.forEach(asset => {
+
+        const frequencyLabels = {
+            disabled: "Désactivé",
+            daily: "Journalier",
+            weekly: "Hebdomadaire",
+            monthly: "Mensuel"
+        };
+
+        assets.forEach(asset => {
             const card = document.createElement('div');
             card.style.cssText = 'padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;';
             
@@ -271,18 +280,67 @@ async function loadAssets() {
                 </div>
             `;
             
-            // 🆕 Gestion du changement de fréquence
+            // Gestion du changement de fréquence avec confirmation
             card.querySelector('select').addEventListener('change', async (e) => {
                 const newFreq = e.target.value;
-                try {
-                    await api.updateFrequency(asset.id, newFreq);
-                    e.target.style.borderColor = '#27c93f';
-                    setTimeout(() => e.target.style.borderColor = 'var(--glass-border)', 1500);
-                } catch (error) {
-                    alert("Erreur : " + error.message);
+                const oldFreq = asset.scan_frequency;
+                
+                if (newFreq === oldFreq) return;
+                
+                // Rollback visuel en attendant la confirmation
+                e.target.value = oldFreq;
+
+                if (newFreq === "disabled") {
+                    showConfirm({
+                        icon: "🛑",
+                        title: "Désactiver la surveillance ?",
+                        message: `Vous ne recevrez plus d'alertes pour ${asset.target}. Vous pourrez réactiver à tout moment.`,
+                        confirmText: "Désactiver",
+                        cancelText: "Annuler",
+                        onConfirm: async () => {
+                            try {
+                                await api.updateFrequency(asset.id, newFreq);
+                                e.target.value = newFreq;
+                                showConfirm({
+                                    icon: "✅",
+                                    title: "Surveillance désactivée",
+                                    message: `La surveillance de ${asset.target} est maintenant désactivée.`,
+                                    confirmText: "OK",
+                                    isSuccess: true
+                                });
+                            } catch (error) {
+                                alert("Erreur : " + error.message);
+                            }
+                        }
+                    });
+                    return;
                 }
+                
+                showConfirm({
+                    icon: "⚙️",
+                    title: "Changer la fréquence ?",
+                    message: `Passer de "${frequencyLabels[oldFreq]}" à "${frequencyLabels[newFreq]}" pour ${asset.target} ?`,
+                    confirmText: "Confirmer",
+                    cancelText: "Annuler",
+                    onConfirm: async () => {
+                        try {
+                            await api.updateFrequency(asset.id, newFreq);
+                            e.target.value = newFreq;
+                            showConfirm({
+                                icon: "✅",
+                                title: "Fréquence mise à jour",
+                                message: `${asset.target} sera scanné en mode "${frequencyLabels[newFreq]}".`,
+                                confirmText: "OK",
+                                isSuccess: true
+                            });
+                        } catch (error) {
+                            alert("Erreur : " + error.message);
+                        }
+                    }
+                });
             });
             
+            // Gestion de la suppression
             card.querySelector('button').addEventListener('click', async () => {
                 if (!confirm(`Supprimer ${asset.target} de votre inventaire ?`)) return;
                 try {
@@ -297,5 +355,6 @@ async function loadAssets() {
         });
     } catch (error) {
         assetsList.innerHTML = '<p style="text-align: center; color: #ff4b4b;">Erreur de chargement.</p>';
+        console.error(error);
     }
 }

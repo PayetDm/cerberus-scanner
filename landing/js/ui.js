@@ -107,3 +107,55 @@ export function showPage(page) {
     else if (page === 'pricing') window.location.href = 'index.html#pricing';
     else if (page === 'home') window.location.href = 'index.html';
 }
+
+// ==========================================
+// MODALE DE CONFIRMATION / SUCCÈS
+// ==========================================
+export function showConfirm(options) {
+    const { title, message, icon = "⚠️", confirmText = "Confirmer", cancelText = "Annuler", onConfirm, isSuccess = false } = options;
+    
+    const modal = document.getElementById('confirmModal');
+    if (!modal) return;
+    
+    document.getElementById('confirmIcon').innerText = icon;
+    document.getElementById('confirmTitle').innerText = title;
+    document.getElementById('confirmMessage').innerText = message;
+    document.getElementById('confirmOkBtn').innerText = confirmText;
+    document.getElementById('confirmCancelBtn').innerText = cancelText;
+    
+    // Si c'est un succès (pas besoin d'annuler)
+    const cancelBtn = document.getElementById('confirmCancelBtn');
+    if (isSuccess) {
+        cancelBtn.style.display = 'none';
+        document.getElementById('confirmOkBtn').style.flex = '1';
+    } else {
+        cancelBtn.style.display = 'block';
+        document.getElementById('confirmOkBtn').style.flex = '1';
+    }
+    
+    modal.style.display = 'flex';
+    
+    // Nettoyer les anciens listeners (clone pour éviter les doublons)
+    const newOkBtn = document.getElementById('confirmOkBtn').cloneNode(true);
+    const newCancelBtn = document.getElementById('confirmCancelBtn').cloneNode(true);
+    document.getElementById('confirmOkBtn').replaceWith(newOkBtn);
+    document.getElementById('confirmCancelBtn').replaceWith(newCancelBtn);
+    
+    // Ajouter les nouveaux listeners
+    newOkBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        if (onConfirm) onConfirm();
+    });
+    newCancelBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+    
+    // Fermeture
+    document.getElementById('closeConfirmModalBtn').onclick = () => {
+        modal.style.display = 'none';
+    };
+    
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+    }, { once: true });
+}

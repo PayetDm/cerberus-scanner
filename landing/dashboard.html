@@ -70,6 +70,20 @@
         </div>
     </div>
 
+    <!-- Modale de Confirmation / Succès -->
+    <div id="confirmModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 450px; text-align: center;">
+            <span class="close-modal" id="closeConfirmModalBtn">&times;</span>
+            <div id="confirmIcon" style="font-size: 3rem; margin-bottom: 15px;">⚠️</div>
+            <h2 id="confirmTitle" style="margin-bottom: 15px;">Confirmation</h2>
+            <p id="confirmMessage" style="color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;"></p>
+            <div style="display: flex; gap: 15px;">
+                <button id="confirmCancelBtn" class="btn-secondary" style="flex: 1; padding: 12px;">Annuler</button>
+                <button id="confirmOkBtn" class="btn-primary" style="flex: 1; padding: 12px;">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
     <!-- DASHBOARD -->
     <section id="dashboardSection" style="width: 100%; min-height: 100vh; padding-top: 100px; padding-bottom: 50px;">
         <div style="display: flex; max-width: 1400px; margin: 0 auto; gap: 30px; padding: 0 20px;">

@@ -146,6 +146,24 @@ def launch_scan(
     return result
 
 # ==========================================
+# ROUTES SCHEDULE
+# ==========================================
+class ScheduleRequest(BaseModel):
+    frequency: str
+    target: str
+
+@app.get("/schedule")
+def get_user_schedule(current_user: dict = Depends(get_current_user)):
+    return get_schedule(current_user["email"])
+
+@app.post("/schedule")
+def set_user_schedule(req: ScheduleRequest, current_user: dict = Depends(get_current_user)):
+    if not current_user["is_pro"]:
+        raise HTTPException(status_code=403, detail="Le scan automatique est réservé aux membres Pro.")
+    save_schedule(current_user["email"], req.frequency, req.target)
+    return {"message": "Planification enregistrée !"}
+
+# ==========================================
 # ROUTES DES ASSETS (INVENTAIRE)
 # ==========================================
 class AssetRequest(BaseModel):
