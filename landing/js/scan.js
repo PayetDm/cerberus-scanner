@@ -15,6 +15,9 @@ export function initScan() {
     const techDetails = document.getElementById('techDetails');
     const arrowIcon = document.getElementById('arrowIcon');
 
+    // 🛡️ Sécurité : si on n'est pas sur la console, on ne fait rien
+    if (!check || !btn || !toggleTech) return;
+
     // Accordéon détails techniques
     toggleTech.addEventListener('click', () => {
         const isHidden = techDetails.style.display === 'none';
@@ -79,18 +82,30 @@ function displayScanResult(data) {
     }
 
     const scoreEl = document.getElementById('scoreValue');
-    scoreEl.innerText = score;
-    scoreEl.style.color = score < 50 ? "#ff4b4b" : (score < 80 ? "#faa61a" : "#27c93f");
+    if (scoreEl) {
+        scoreEl.innerText = score;
+        scoreEl.style.color = score < 50 ? "#ff4b4b" : (score < 80 ? "#faa61a" : "#27c93f");
+    }
 
-    if (summaryMatch) document.getElementById('summaryText').innerText = summaryMatch[1].trim();
-    if (actionsMatch) document.getElementById('actionsText').innerHTML = marked.parse(actionsMatch[1].trim());
-    if (detailsMatch) document.getElementById('reportContent').innerHTML = marked.parse(detailsMatch[1].trim());
+    if (summaryMatch) {
+        const el = document.getElementById('summaryText');
+        if (el) el.innerText = summaryMatch[1].trim();
+    }
+    if (actionsMatch) {
+        const el = document.getElementById('actionsText');
+        if (el) el.innerHTML = marked.parse(actionsMatch[1].trim());
+    }
+    if (detailsMatch) {
+        const el = document.getElementById('reportContent');
+        if (el) el.innerHTML = marked.parse(detailsMatch[1].trim());
+    }
 
     // Gestion du flou Premium
     const actionsBlur = document.getElementById('actionsBlur');
     const premiumBlur = document.getElementById('premiumBlur');
-    actionsBlur.style.display = isPro ? 'none' : 'flex';
-    premiumBlur.style.display = isPro ? 'none' : 'flex';
+    if (actionsBlur) actionsBlur.style.display = isPro ? 'none' : 'flex';
+    if (premiumBlur) premiumBlur.style.display = isPro ? 'none' : 'flex';
 
-    document.getElementById('resultsArea').style.display = 'block';
+    const resultsArea = document.getElementById('resultsArea');
+    if (resultsArea) resultsArea.style.display = 'block';
 }

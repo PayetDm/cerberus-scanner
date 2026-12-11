@@ -56,11 +56,31 @@ def init_assets_db():
             user_email TEXT NOT NULL,
             target TEXT NOT NULL,
             date_added TEXT NOT NULL,
+            scan_frequency TEXT DEFAULT 'weekly',
             UNIQUE(user_email, target)
         )
     """)
+    # 🆕 Migration : ajouter la colonne si elle n'existe pas (pour les BDD existantes)
+    cursor.execute("PRAGMA table_info(assets)")
+    columns = [row[1] for row in cursor.fetchall()]
+    if 'scan_frequency' not in columns:
+        cursor.execute("ALTER TABLE assets ADD COLUMN scan_frequency TEXT DEFAULT 'weekly'")
+        print("✅ Migration : colonne scan_frequency ajoutée.")
     conn.commit()
     conn.close()
+
+def update_asset_frequency(user_email, asset_id, frequency):
+    """Met à jour la fréquence de scan d'un asset."""
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE assets SET scan_frequency = ? WHERE id = ? AND user_email = ?",
+        (frequency, asset_id, user_email)
+    )
+    affected = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return affected > 0
 
 # ==========================================
 # 2. FONCTIONS SCANS
@@ -194,7 +214,7 @@ def get_user_assets(user_email):
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
     cursor.execute("""
-        SELECT a.id, a.target, a.date_added,
+        SELECT a.id, a.target, a.date_added, a.scan_frequency,
                (SELECT score FROM scans WHERE user_email = a.user_email AND target = a.target ORDER BY id DESC LIMIT 1) as last_score,
                (SELECT date FROM scans WHERE user_email = a.user_email AND target = a.target ORDER BY id DESC LIMIT 1) as last_scan_date
         FROM assets a

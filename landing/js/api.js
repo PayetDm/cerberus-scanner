@@ -40,4 +40,6 @@ export const api = {
     assets: () => request('/assets'),
     addAsset: (target) => request('/assets', { method: 'POST', body: JSON.stringify({ target }) }),
     deleteAsset: (id) => request(`/assets/${id}`, { method: 'DELETE' }),
+    updateFrequency: (id, frequency) => request(`/assets/${id}/frequency`, { method: 'PATCH', body: JSON.stringify({ frequency }) }),
 };
+

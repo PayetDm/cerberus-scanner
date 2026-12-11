@@ -5,6 +5,13 @@ import os
 from groq import Groq
 from dotenv import load_dotenv
 
+import threading
+
+# 🆕 Sémaphore : maximum 3 scans simultanés pour éviter de saturer le serveur
+scan_semaphore = threading.Semaphore(3)
+
+# 🆕 User-Agent identifié pour ne pas être bloqué par les WAF
+CERBERVS_USER_AGENT = "Cerbervs/1.0 (security scan; contact@cerbervs.fr)"
 load_dotenv()
 
 # ==========================================
@@ -19,34 +26,32 @@ client = Groq(api_key=GROQ_API_KEY)
 MODEL = "openai/gpt-oss-120b"
 
 def run_nmap(target):
-    try:
-        # Ajout de -Pn pour contourner les pare-feux qui bloquent le ping
-        result = subprocess.run(
-            ["nmap", "-sV", "-T4", "-Pn", target], 
-            capture_output=True, 
-            text=True, 
-            check=True, 
-            timeout=300
-        )
-        return result.stdout
-    except Exception as e:
-        return f"Erreur Nmap : {e}"
+    with scan_semaphore:  # 🆕 Limite à 3 scans simultanés
+        try:
+            result = subprocess.run(
+                ["nmap", "-sV", "-T4", "-Pn", "--script-args", f"http.useragent={CERBERVS_USER_AGENT}", target],
+                capture_output=True, text=True, check=True, timeout=300
+            )
+            return result.stdout
+        except subprocess.TimeoutExpired:
+            return "Erreur Nmap : Timeout (le site met trop de temps à répondre)."
+        except Exception as e:
+            return f"Erreur Nmap : {e}"
 
 def run_nuclei(target_url):
-    print(f"[*] Lancement de Nuclei sur {target_url}...")
-    try:
-        result = subprocess.run(
-            ["nuclei", "-u", target_url, "-silent", "-severity", "low,medium,high,critical"],
-            capture_output=True, 
-            text=True, 
-            check=True, 
-            timeout=300
-        )
-        return result.stdout
-    except subprocess.CalledProcessError as e:
-        return f"Erreur Nuclei : {e}"
-    except subprocess.TimeoutExpired:
-        return "Erreur Nuclei : Timeout."
+    with scan_semaphore:  # 🆕 Limite à 3 scans simultanés
+        print(f"[*] Lancement de Nuclei sur {target_url}...")
+        try:
+            result = subprocess.run(
+                ["nuclei", "-u", target_url, "-silent", "-severity", "low,medium,high,critical",
+                 "-H", f"User-Agent: {CERBERVS_USER_AGENT}"],
+                capture_output=True, text=True, check=True, timeout=300
+            )
+            return result.stdout
+        except subprocess.TimeoutExpired:
+            return "Erreur Nuclei : Timeout."
+        except subprocess.CalledProcessError as e:
+            return f"Erreur Nuclei : {e}"
 
 def clean_version(service, version):
     version = re.sub(r'\(.*?\)', '', version)

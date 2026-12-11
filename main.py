@@ -11,7 +11,7 @@ from scanner import perform_full_scan
 from database import (
     save_scan, get_all_scans, get_scan_report, count_user_scans,
     has_used_trial, record_trial_scan, get_schedule, save_schedule,
-    add_asset, remove_asset, get_user_assets  # 🆕
+    add_asset, remove_asset, get_user_assets, update_asset_frequency  # 🆕
 )
 from auth import (
     UserCreate, Token, get_password_hash, verify_password, 
@@ -160,6 +160,7 @@ def list_assets(current_user: dict = Depends(get_current_user)):
             "id": a[0],
             "target": a[1],
             "date_added": a[2],
+            "scan_frequency": a[3],
             "last_score": a[3],
             "last_scan_date": a[4]
         }
@@ -186,6 +187,20 @@ def delete_asset(asset_id: int, current_user: dict = Depends(get_current_user)):
     if not success:
         raise HTTPException(status_code=404, detail="Site introuvable.")
     return {"message": "Site supprimé."}
+
+class FrequencyUpdate(BaseModel):
+    frequency: str
+
+@app.patch("/assets/{asset_id}/frequency")
+def update_frequency(asset_id: int, payload: FrequencyUpdate, current_user: dict = Depends(get_current_user)):
+    allowed = ["disabled", "daily", "weekly", "monthly"]
+    if payload.frequency not in allowed:
+        raise HTTPException(status_code=400, detail=f"Fréquence invalide. Valeurs autorisées : {allowed}")
+    
+    success = update_asset_frequency(current_user["email"], asset_id, payload.frequency)
+    if not success:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    return {"message": "Fréquence mise à jour.", "frequency": payload.frequency}
 
 # ==========================================
 # ROUTES D'HISTORIQUE

@@ -236,9 +236,9 @@ async function loadAssets() {
         }
 
         assetsList.innerHTML = '';
-        assets.forEach(asset => {
+                assets.forEach(asset => {
             const card = document.createElement('div');
-            card.style.cssText = 'padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;';
+            card.style.cssText = 'padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;';
             
             const scoreColor = asset.last_score === null ? '#666' : 
                               (asset.last_score < 50 ? '#ff4b4b' : 
@@ -247,20 +247,41 @@ async function loadAssets() {
             const scoreDisplay = asset.last_score === null ? "Non scanné" : `${asset.last_score}/100`;
             
             card.innerHTML = `
-                <div>
+                <div style="flex: 1; min-width: 200px;">
                     <p style="color: white; font-weight: bold; font-size: 1.1rem; margin-bottom: 5px;">🌐 ${asset.target}</p>
                     <p style="color: var(--text-muted); font-size: 0.85rem;">
                         Ajouté le ${asset.date_added}
                         ${asset.last_scan_date ? ` • Dernier scan : ${asset.last_scan_date}` : ''}
                     </p>
                 </div>
-                <div style="display: flex; align-items: center; gap: 20px;">
-                    <div style="font-size: 1.2rem; font-weight: bold; color: ${scoreColor};">
+                <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <div style="text-align: right;">
+                        <p style="color: var(--text-muted); font-size: 0.75rem; margin-bottom: 4px;">Fréquence</p>
+                        <select data-freq-id="${asset.id}" style="background: rgba(0,0,0,0.3); color: white; border: 1px solid var(--glass-border); border-radius: 5px; padding: 6px 10px; font-size: 0.85rem; cursor: pointer; outline: none;">
+                            <option value="disabled" ${asset.scan_frequency === 'disabled' ? 'selected' : ''}>Désactivé</option>
+                            <option value="daily" ${asset.scan_frequency === 'daily' ? 'selected' : ''}>Journalier</option>
+                            <option value="weekly" ${asset.scan_frequency === 'weekly' ? 'selected' : ''}>Hebdomadaire</option>
+                            <option value="monthly" ${asset.scan_frequency === 'monthly' ? 'selected' : ''}>Mensuel</option>
+                        </select>
+                    </div>
+                    <div style="font-size: 1.2rem; font-weight: bold; color: ${scoreColor}; min-width: 80px; text-align: center;">
                         ${scoreDisplay}
                     </div>
                     <button data-delete="${asset.id}" style="background: transparent; color: #ff4b4b; border: 1px solid #ff4b4b; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;">Supprimer</button>
                 </div>
             `;
+            
+            // 🆕 Gestion du changement de fréquence
+            card.querySelector('select').addEventListener('change', async (e) => {
+                const newFreq = e.target.value;
+                try {
+                    await api.updateFrequency(asset.id, newFreq);
+                    e.target.style.borderColor = '#27c93f';
+                    setTimeout(() => e.target.style.borderColor = 'var(--glass-border)', 1500);
+                } catch (error) {
+                    alert("Erreur : " + error.message);
+                }
+            });
             
             card.querySelector('button').addEventListener('click', async () => {
                 if (!confirm(`Supprimer ${asset.target} de votre inventaire ?`)) return;
