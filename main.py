@@ -6,6 +6,10 @@ import sqlite3
 import re
 import hashlib
 from jose import jwt, JWTError
+from contextlib import asynccontextmanager
+from scheduler import start_scheduler, stop_scheduler
+import logging
+logging.basicConfig(level=logging.INFO)
 
 from scanner import perform_full_scan
 from database import (
@@ -18,7 +22,15 @@ from auth import (
     create_access_token, get_current_user, DB_FILE, SECRET_KEY, ALGORITHM
 )
 
-app = FastAPI(title="Cerbervs AI API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup
+    start_scheduler()
+    yield
+    # Shutdown
+    stop_scheduler()
+
+app = FastAPI(title="Cerbervs AI API", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -179,8 +191,8 @@ def list_assets(current_user: dict = Depends(get_current_user)):
             "target": a[1],
             "date_added": a[2],
             "scan_frequency": a[3],
-            "last_score": a[3],
-            "last_scan_date": a[4]
+            "last_score": a[4],
+            "last_scan_date": a[5]
         }
         for a in assets
     ]
