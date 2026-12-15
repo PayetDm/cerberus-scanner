@@ -1,4 +1,8 @@
+# ==========================================
+# STDLIB
+# ==========================================
 import sqlite3
+import secrets
 from datetime import datetime, timedelta
 
 DB_FILE = "cerberus_history.db"
@@ -57,15 +61,20 @@ def init_assets_db():
             target TEXT NOT NULL,
             date_added TEXT NOT NULL,
             scan_frequency TEXT DEFAULT 'weekly',
+            verified INTEGER DEFAULT 0,
+            verification_code TEXT,
             UNIQUE(user_email, target)
         )
     """)
-    # 🆕 Migration : ajouter la colonne si elle n'existe pas (pour les BDD existantes)
+    # Migrations safe pour BDD existantes
     cursor.execute("PRAGMA table_info(assets)")
     columns = [row[1] for row in cursor.fetchall()]
     if 'scan_frequency' not in columns:
         cursor.execute("ALTER TABLE assets ADD COLUMN scan_frequency TEXT DEFAULT 'weekly'")
-        print("✅ Migration : colonne scan_frequency ajoutée.")
+    if 'verified' not in columns:
+        cursor.execute("ALTER TABLE assets ADD COLUMN verified INTEGER DEFAULT 0")
+    if 'verification_code' not in columns:
+        cursor.execute("ALTER TABLE assets ADD COLUMN verification_code TEXT")
     conn.commit()
     conn.close()
 
@@ -188,10 +197,11 @@ def add_asset(user_email, target):
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
     date_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+    code = f"cerbervs-verify-{secrets.token_hex(8)}"
     try:
         cursor.execute(
-            "INSERT INTO assets (user_email, target, date_added) VALUES (?, ?, ?)",
-            (user_email, target, date_str)
+            "INSERT INTO assets (user_email, target, date_added, verified, verification_code) VALUES (?, ?, ?, 0, ?)",
+            (user_email, target, date_str, code)
         )
         conn.commit()
         asset_id = cursor.lastrowid
@@ -215,6 +225,7 @@ def get_user_assets(user_email):
     cursor = conn.cursor()
     cursor.execute("""
         SELECT a.id, a.target, a.date_added, a.scan_frequency,
+               a.verified, a.verification_code,
                (SELECT score FROM scans WHERE user_email = a.user_email AND target = a.target ORDER BY id DESC LIMIT 1) as last_score,
                (SELECT date FROM scans WHERE user_email = a.user_email AND target = a.target ORDER BY id DESC LIMIT 1) as last_scan_date
         FROM assets a
@@ -224,6 +235,19 @@ def get_user_assets(user_email):
     assets = cursor.fetchall()
     conn.close()
     return assets
+
+def verify_asset(user_email, asset_id):
+    """Marque un asset comme vérifié."""
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute(
+        "UPDATE assets SET verified = 1 WHERE id = ? AND user_email = ?",
+        (asset_id, user_email)
+    )
+    affected = cursor.rowcount
+    conn.commit()
+    conn.close()
+    return affected > 0
 
 # ==========================================
 # 6. APPEL DES INITIALISATIONS

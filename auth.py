@@ -1,6 +1,13 @@
-import sqlite3
+# ==========================================
+# STDLIB
+# ==========================================
 import os
+import sqlite3
 from datetime import datetime, timedelta
+
+# ==========================================
+# THIRD-PARTY
+# ==========================================
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt

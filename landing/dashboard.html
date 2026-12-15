@@ -84,6 +84,37 @@
         </div>
     </div>
 
+    <!-- Modale de Vérification de propriété -->
+    <div id="verifyModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 600px;">
+            <span class="close-modal" id="closeVerifyModalBtn">&times;</span>
+            <h2 style="margin-bottom: 15px;">🔐 Vérifier la propriété</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">
+                Pour activer le scan automatique sur <strong id="verifyTarget" style="color: white;"></strong>, prouvez que vous en êtes le propriétaire.
+            </p>
+            
+            <div style="background: rgba(0,0,0,0.3); padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 10px;">1. Créez un fichier à la racine de votre site :</p>
+                <code style="background: rgba(22, 28, 187, 0.2); padding: 8px 15px; border-radius: 5px; color: white; display: inline-block; margin-bottom: 15px; font-weight: bold;">cerbervs.txt</code>
+                
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 10px;">2. Collez ce code à l'intérieur :</p>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <code id="verifyCode" style="background: rgba(22, 28, 187, 0.2); padding: 10px 15px; border-radius: 5px; color: white; flex: 1; font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis;"></code>
+                    <button id="copyVerifyCodeBtn" class="btn-secondary" style="padding: 10px 15px; white-space: nowrap;">📋 Copier</button>
+                </div>
+            </div>
+            
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 20px;">
+                3. Une fois le fichier en place, cliquez sur "Vérifier". Le serveur vérifiera automatiquement l'accès.
+            </p>
+            
+            <div style="display: flex; gap: 15px;">
+                <button id="verifyCancelBtn" class="btn-secondary" style="flex: 1; padding: 12px;">Annuler</button>
+                <button id="verifyNowBtn" class="btn-primary" style="flex: 1; padding: 12px;">✓ Vérifier maintenant</button>
+            </div>
+        </div>
+    </div>
+
     <!-- DASHBOARD -->
     <section id="dashboardSection" style="width: 100%; min-height: 100vh; padding-top: 100px; padding-bottom: 50px;">
         <div style="display: flex; max-width: 1400px; margin: 0 auto; gap: 30px; padding: 0 20px;">
@@ -93,7 +124,6 @@
                 <h3 style="color: white; margin-bottom: 20px; font-size: 1.1rem;">Mon Espace</h3>
                 <div class="dash-nav active" data-tab="overview">📈 Vue d'ensemble</div>
                 <div class="dash-nav" data-tab="sites">🌐 Mes Sites</div>
-                <div class="dash-nav" data-tab="auto">⚙️ Scan Automatique</div>
                 <div class="dash-nav" data-tab="history">📜 Historique</div>
                 <div class="dash-nav" data-tab="settings">🔑 Paramètres</div>
                 <a href="index.html" style="display: block; text-align: center; margin-top: 30px; padding: 10px; border: 1px solid var(--glass-border); border-radius: 8px; color: var(--text-muted); text-decoration: none;">← Retour au site</a>
@@ -147,33 +177,6 @@
 
                         <div id="assetsList">
                             <p style="text-align: center; color: var(--text-muted);">Chargement...</p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PANNEAU 2 : SCAN AUTOMATIQUE -->
-                <div id="pane-auto" class="dash-pane" style="display: none;">
-                    <h2 style="color: white; margin-bottom: 25px;">Scan Automatique</h2>
-                    <div class="glass-card" style="padding: 40px; animation: none; position: relative;">
-                        <p style="color: var(--text-muted); margin-bottom: 30px;">Planifiez des scans réguliers pour surveiller votre infrastructure en continu.</p>
-                        
-                        <label style="color: white; display: block; margin-bottom: 10px; font-weight: 600;">Cible (URL ou IP)</label>
-                        <input type="text" id="autoTarget" class="input-scan" style="width: 100%; margin-bottom: 20px;" placeholder="ex: monsite.com">
-                        
-                        <label style="color: white; display: block; margin-bottom: 10px; font-weight: 600;">Fréquence</label>
-                        <select id="autoFrequency" style="width: 100%; padding: 15px; border-radius: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; margin-bottom: 25px; outline: none; font-family: inherit;">
-                            <option value="disabled">Désactivé</option>
-                            <option value="daily">Tous les jours</option>
-                            <option value="weekly">Toutes les semaines</option>
-                            <option value="monthly">Tous les mois</option>
-                        </select>
-                        
-                        <button id="saveScheduleBtn" class="btn-primary">💾 Enregistrer la planification</button>
-
-                        <div id="autoPremiumBlur" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; backdrop-filter: blur(8px); background: rgba(6, 8, 20, 0.9); z-index: 10; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; border-radius: 30px;">
-                            <h3 style="color: white; margin-bottom: 10px;">🔒 Fonctionnalité Premium</h3>
-                            <p style="color: var(--text-muted); margin-bottom: 15px;">Le scan automatique est réservé aux membres Pro.</p>
-                            <a href="index.html#pricing" class="btn-primary" style="text-decoration: none;">Passer à Pro</a>
                         </div>
                     </div>
                 </div>

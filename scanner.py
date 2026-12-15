@@ -1,11 +1,17 @@
-import subprocess
-import requests
-import re
+# ==========================================
+# STDLIB
+# ==========================================
 import os
-from groq import Groq
-from dotenv import load_dotenv
-
+import re
+import subprocess
 import threading
+
+# ==========================================
+# THIRD-PARTY
+# ==========================================
+import requests
+from dotenv import load_dotenv
+from groq import Groq
 
 # 🆕 Sémaphore : maximum 3 scans simultanés pour éviter de saturer le serveur
 scan_semaphore = threading.Semaphore(3)

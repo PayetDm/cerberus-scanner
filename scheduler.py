@@ -37,7 +37,7 @@ def get_due_assets():
         SELECT a.id, a.user_email, a.target, a.scan_frequency,
                (SELECT date FROM scans WHERE user_email = a.user_email AND target = a.target ORDER BY id DESC LIMIT 1) as last_scan_date
         FROM assets a
-        WHERE a.scan_frequency != 'disabled'
+        WHERE a.scan_frequency != 'disabled' AND a.verified = 1
     """)
     rows = cursor.fetchall()
     conn.close()

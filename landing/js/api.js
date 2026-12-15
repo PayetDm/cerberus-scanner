@@ -32,14 +32,17 @@ export const api = {
     history: () => request('/history'),
     report: (id) => request(`/history/${id}`),
 
-    // Schedule
-    schedule: () => request('/schedule'),
-    saveSchedule: (target, frequency) => request('/schedule', { method: 'POST', body: JSON.stringify({ target, frequency }) }),
-
     // 🆕 Assets (Inventaire des sites)
     assets: () => request('/assets'),
     addAsset: (target) => request('/assets', { method: 'POST', body: JSON.stringify({ target }) }),
     deleteAsset: (id) => request(`/assets/${id}`, { method: 'DELETE' }),
     updateFrequency: (id, frequency) => request(`/assets/${id}/frequency`, { method: 'PATCH', body: JSON.stringify({ frequency }) }),
+
+        // 🆕 Assets (Inventaire des sites)
+    assets: () => request('/assets'),
+    addAsset: (target) => request('/assets', { method: 'POST', body: JSON.stringify({ target }) }),
+    deleteAsset: (id) => request(`/assets/${id}`, { method: 'DELETE' }),
+    updateFrequency: (id, frequency) => request(`/assets/${id}/frequency`, { method: 'PATCH', body: JSON.stringify({ frequency }) }),
+    verifyAsset: (id) => request(`/assets/${id}/verify`, { method: 'POST' }),   // 🆕
 };
 

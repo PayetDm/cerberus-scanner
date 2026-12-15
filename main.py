@@ -1,26 +1,41 @@
+# ==========================================
+# STDLIB
+# ==========================================
+import hashlib
+import logging
+import re
+import sqlite3
+from contextlib import asynccontextmanager
+
+# ==========================================
+# THIRD-PARTY
+# ==========================================
+import requests as http_requests
 from fastapi import FastAPI, HTTPException, Depends, status, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer
-from pydantic import BaseModel
-import sqlite3
-import re
-import hashlib
 from jose import jwt, JWTError
-from contextlib import asynccontextmanager
-from scheduler import start_scheduler, stop_scheduler
-import logging
-logging.basicConfig(level=logging.INFO)
+from pydantic import BaseModel
 
-from scanner import perform_full_scan
+# ==========================================
+# LOCAL
+# ==========================================
+from auth import (
+    UserCreate, Token, get_password_hash, verify_password,
+    create_access_token, get_current_user, DB_FILE, SECRET_KEY, ALGORITHM
+)
 from database import (
     save_scan, get_all_scans, get_scan_report, count_user_scans,
     has_used_trial, record_trial_scan, get_schedule, save_schedule,
-    add_asset, remove_asset, get_user_assets, update_asset_frequency  # 🆕
+    add_asset, remove_asset, get_user_assets, update_asset_frequency, verify_asset
 )
-from auth import (
-    UserCreate, Token, get_password_hash, verify_password, 
-    create_access_token, get_current_user, DB_FILE, SECRET_KEY, ALGORITHM
-)
+from scanner import perform_full_scan
+from scheduler import start_scheduler, stop_scheduler
+
+# ==========================================
+# CONFIGURATION (après les imports)
+# ==========================================
+logging.basicConfig(level=logging.INFO)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -191,8 +206,10 @@ def list_assets(current_user: dict = Depends(get_current_user)):
             "target": a[1],
             "date_added": a[2],
             "scan_frequency": a[3],
-            "last_score": a[4],
-            "last_scan_date": a[5]
+            "verified": bool(a[4]),
+            "verification_code": a[5],
+            "last_score": a[6],
+            "last_scan_date": a[7]
         }
         for a in assets
     ]
@@ -211,6 +228,35 @@ def create_asset(request: AssetRequest, current_user: dict = Depends(get_current
     
     return {"id": asset_id, "message": "Site ajouté avec succès."}
 
+@app.post("/assets/{asset_id}/verify")
+def verify_asset_endpoint(asset_id: int, current_user: dict = Depends(get_current_user)):
+    # 1. Récupérer l'asset
+    assets = get_user_assets(current_user["email"])
+    asset = next((a for a in assets if a[0] == asset_id), None)
+    if not asset:
+        raise HTTPException(status_code=404, detail="Site introuvable.")
+    
+    target = asset[1]
+    code = asset[5]
+    if not code:
+        raise HTTPException(status_code=400, detail="Code de vérification manquant.")
+    
+    # 2. Tenter de vérifier via le fichier .txt ou le DNS TXT
+    # On essaie d'abord le fichier .txt sur le site
+    file_url = f"http://{target}/cerbervs.txt"
+    try:
+        r = http_requests.get(file_url, timeout=10)
+        if r.status_code == 200 and code in r.text:
+            verify_asset(current_user["email"], asset_id)
+            return {"verified": True, "method": "file", "message": "Site vérifié avec succès."}
+    except Exception:
+        pass
+    
+    raise HTTPException(
+        status_code=400, 
+        detail=f"Vérification échouée. Créez un fichier cerbervs.txt à la racine de {target} contenant : {code}"
+    )
+
 @app.delete("/assets/{asset_id}")
 def delete_asset(asset_id: int, current_user: dict = Depends(get_current_user)):
     success = remove_asset(current_user["email"], asset_id)
@@ -226,6 +272,10 @@ def update_frequency(asset_id: int, payload: FrequencyUpdate, current_user: dict
     allowed = ["disabled", "daily", "weekly", "monthly"]
     if payload.frequency not in allowed:
         raise HTTPException(status_code=400, detail=f"Fréquence invalide. Valeurs autorisées : {allowed}")
+
+    # 🆕 Le scan automatique est réservé aux Pro
+    if payload.frequency != "disabled" and not current_user["is_pro"]:
+        raise HTTPException(status_code=403, detail="Le scan automatique est réservé aux membres Pro (99€/mois).")
     
     success = update_asset_frequency(current_user["email"], asset_id, payload.frequency)
     if not success:
