@@ -27,7 +27,8 @@ from auth import (
 from database import (
     save_scan, get_all_scans, get_scan_report, count_user_scans,
     has_used_trial, record_trial_scan, get_schedule, save_schedule,
-    add_asset, remove_asset, get_user_assets, update_asset_frequency, verify_asset, get_benchmark_avg
+    add_asset, remove_asset, get_user_assets, update_asset_frequency, 
+    verify_asset, get_benchmark_avg, get_user_webhook, set_user_webhook, add_alert
 )
 from scanner import perform_full_scan
 from scheduler import start_scheduler, stop_scheduler
@@ -281,6 +282,37 @@ def update_frequency(asset_id: int, payload: FrequencyUpdate, current_user: dict
     if not success:
         raise HTTPException(status_code=404, detail="Site introuvable.")
     return {"message": "Fréquence mise à jour.", "frequency": payload.frequency}
+
+# ==========================================
+# ROUTES ALERTES & WEBHOOK
+# ==========================================
+class WebhookRequest(BaseModel):
+    webhook_url: str
+
+@app.get("/auth/webhook")
+def get_webhook(current_user: dict = Depends(get_current_user)):
+    url = get_user_webhook(current_user["email"])
+    return {"webhook_url": url or ""}
+
+@app.post("/auth/webhook")
+def set_webhook(req: WebhookRequest, current_user: dict = Depends(get_current_user)):
+    url = req.webhook_url.strip()
+    if url and not url.startswith("https://"):
+        raise HTTPException(status_code=400, detail="L'URL du webhook doit commencer par https://")
+    set_user_webhook(current_user["email"], url)
+    return {"message": "Webhook enregistré.", "webhook_url": url}
+
+@app.post("/alerts/test")
+def send_test_alert(current_user: dict = Depends(get_current_user)):
+    """Crée une alerte de test qui sera envoyée par le dispatcher."""
+    add_alert(
+        current_user["email"],
+        "test.example.com",
+        "test_alert", "warning",
+        "🔔 Alerte de test : ceci est un exemple de notification Cerbervs. "
+        "En production, vous recevrez des alertes lors des changements critiques."
+    )
+    return {"message": "Alerte de test créée. Elle sera envoyée dans la prochaine minute."}
 
 # ==========================================
 # ROUTES DE BENCHMARK

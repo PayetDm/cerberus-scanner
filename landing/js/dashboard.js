@@ -1,6 +1,7 @@
 import { isLoggedIn } from './auth.js';
 import { initOverview, setProStatus as setOverviewPro } from './dashboard-overview.js';
 import { initAssets, setProStatus as setAssetsPro } from './dashboard-assets.js';
+import { initSettings } from './dashboard-settings.js';
 
 export function setProStatus(status) {
     setOverviewPro(status);
@@ -28,4 +29,5 @@ export function initDashboard() {
     // --- Initialisation des modules ---
     initOverview();
     initAssets();
+    initSettings();
 }

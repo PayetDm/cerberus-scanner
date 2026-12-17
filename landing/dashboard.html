@@ -234,9 +234,26 @@
 
                 <!-- PANNEAU 4 : PARAMÈTRES -->
                 <div id="pane-settings" class="dash-pane" style="display: none;">
-                    <h2 style="color: white; margin-bottom: 25px;">Paramètres du compte</h2>
-                    <div class="glass-card" style="padding: 40px; animation: none;">
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">Gestion du compte à venir.</p>
+                    <h2 style="color: white; margin-bottom: 25px;">Paramètres</h2>
+                    
+                    <!-- Webhook Discord -->
+                    <div class="glass-card" style="padding: 40px; animation: none; margin-bottom: 20px;">
+                        <h3 style="color: white; margin-bottom: 10px;">🔔 Notifications Discord</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 20px; font-size: 0.9rem;">
+                            Configurez un webhook Discord pour recevoir vos alertes en temps réel.
+                            <a href="#" onclick="alert('Créez un salon Discord, cliquez sur ⚙️ → Intégrations → Créer un Webhook → Copiez l\'URL.'); return false;" style="color: var(--brand-blue); text-decoration: underline;">Comment faire ?</a>
+                        </p>
+                        
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 20px;">
+                            <input type="url" id="webhookInput" class="input-scan" placeholder="https://discord.com/api/webhooks/..." style="flex: 1; min-width: 250px;">
+                            <button id="saveWebhookBtn" class="btn-primary">💾 Enregistrer</button>
+                        </div>
+                        
+                        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                            <button id="testAlertBtn" class="btn-secondary">🧪 Envoyer une alerte de test</button>
+                        </div>
+                        
+                        <div id="webhookResult" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; text-align: center;"></div>
                     </div>
                 </div>
 

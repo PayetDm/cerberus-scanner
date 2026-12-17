@@ -50,5 +50,10 @@ export const api = {
 
     // 🆕 Assets (Inventaire des sites)
     verifyAsset: (id) => request(`/assets/${id}/verify`, { method: 'POST' }),
+
+    // 🆕 Webhook + Alertes
+    getWebhook: () => request('/auth/webhook'),
+    setWebhook: (webhook_url) => request('/auth/webhook', { method: 'POST', body: JSON.stringify({ webhook_url }) }),
+    testAlert: () => request('/alerts/test', { method: 'POST' }),
 };
 

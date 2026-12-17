@@ -268,3 +268,107 @@ def get_benchmark_avg():
     result = cursor.fetchone()[0]
     conn.close()
     return round(result, 1) if result is not None else None
+
+# ==========================================
+# ALERTES (Discord & co)
+# ==========================================
+USERS_DB_FILE = "users.db"  # On a besoin de la BDD users pour les webhooks
+
+def init_alerts_db():
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS alerts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_email TEXT NOT NULL,
+            target TEXT NOT NULL,
+            type TEXT NOT NULL,
+            severity TEXT NOT NULL,
+            message TEXT NOT NULL,
+            status TEXT DEFAULT 'pending',
+            created_at TEXT NOT NULL,
+            sent_at TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+def init_users_webhook_column():
+    """Ajoute la colonne discord_webhook_url à la table users si elle n'existe pas."""
+    conn = sqlite3.connect(USERS_DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("PRAGMA table_info(users)")
+    columns = [row[1] for row in cursor.fetchall()]
+    if 'discord_webhook_url' not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN discord_webhook_url TEXT")
+        print("✅ Migration : colonne discord_webhook_url ajoutée.")
+    conn.commit()
+    conn.close()
+
+def add_alert(user_email, target, alert_type, severity, message):
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    cursor.execute(
+        "INSERT INTO alerts (user_email, target, type, severity, message, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        (user_email, target, alert_type, severity, message, now)
+    )
+    conn.commit()
+    conn.close()
+
+def get_pending_alerts():
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("""
+        SELECT id, user_email, target, type, severity, message, created_at
+        FROM alerts WHERE status = 'pending' ORDER BY id ASC
+    """)
+    rows = cursor.fetchall()
+    conn.close()
+    return rows
+
+def mark_alert_sent(alert_id):
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    cursor.execute("UPDATE alerts SET status = 'sent', sent_at = ? WHERE id = ?", (now, alert_id))
+    conn.commit()
+    conn.close()
+
+def mark_alert_failed(alert_id):
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("UPDATE alerts SET status = 'failed' WHERE id = ?", (alert_id,))
+    conn.commit()
+    conn.close()
+
+def get_user_webhook(user_email):
+    conn = sqlite3.connect(USERS_DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("SELECT discord_webhook_url FROM users WHERE email = ?", (user_email,))
+    row = cursor.fetchone()
+    conn.close()
+    return row[0] if row else None
+
+def set_user_webhook(user_email, webhook_url):
+    conn = sqlite3.connect(USERS_DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("UPDATE users SET discord_webhook_url = ? WHERE email = ?", (webhook_url, user_email))
+    conn.commit()
+    conn.close()
+
+def get_previous_scan_score(user_email, target):
+    """Retourne le score du dernier scan pour un asset (avant le prochain scan)."""
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT score FROM scans WHERE user_email = ? AND target = ? ORDER BY id DESC LIMIT 1",
+        (user_email, target)
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return row[0] if row else None
+
+# Appels des initialisations
+init_alerts_db()
+init_users_webhook_column()
