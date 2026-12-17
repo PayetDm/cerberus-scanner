@@ -27,7 +27,7 @@ from auth import (
 from database import (
     save_scan, get_all_scans, get_scan_report, count_user_scans,
     has_used_trial, record_trial_scan, get_schedule, save_schedule,
-    add_asset, remove_asset, get_user_assets, update_asset_frequency, verify_asset
+    add_asset, remove_asset, get_user_assets, update_asset_frequency, verify_asset, get_benchmark_avg
 )
 from scanner import perform_full_scan
 from scheduler import start_scheduler, stop_scheduler
@@ -281,6 +281,14 @@ def update_frequency(asset_id: int, payload: FrequencyUpdate, current_user: dict
     if not success:
         raise HTTPException(status_code=404, detail="Site introuvable.")
     return {"message": "Fréquence mise à jour.", "frequency": payload.frequency}
+
+# ==========================================
+# ROUTES DE BENCHMARK
+# ==========================================
+@app.get("/benchmark")
+def get_benchmark(current_user: dict = Depends(get_current_user)):
+    avg = get_benchmark_avg()
+    return {"average_score": avg}
 
 # ==========================================
 # ROUTES D'HISTORIQUE

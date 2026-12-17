@@ -1,10 +1,16 @@
 import { api } from './api.js';
 import { showConfirm } from './ui.js';
 
+let isPro = false;
 export function setProStatus(status) {
-    // Pas utilisé pour l'instant, mais gardé pour cohérence
+    isPro = status;
 }
 
+let currentVerifyAssetId = null;
+
+// ==========================================
+// INITIALISATION
+// ==========================================
 export function initAssets() {
     document.getElementById('addAssetBtn')?.addEventListener('click', async () => {
         const input = document.getElementById('newAssetInput');
@@ -20,9 +26,13 @@ export function initAssets() {
         }
     });
 
-    loadAssets();
+    initVerifyModal();
+    loadAssets(); // Chargement initial de la liste au démarrage
 }
 
+// ==========================================
+// CHARGEMENT DE LA LISTE
+// ==========================================
 async function loadAssets() {
     const assetsList = document.getElementById('assetsList');
     if (!assetsList) return;
@@ -48,25 +58,25 @@ async function loadAssets() {
             const card = document.createElement('div');
             card.style.cssText = 'padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;';
 
-            const scoreColor = asset.last_score === null ? '#666' :
-                (asset.last_score < 50 ? '#ff4b4b' :
-                    (asset.last_score < 80 ? '#faa61a' : '#27c93f'));
+            const scoreColor = asset.last_score === null ? '#666'
+                : (asset.last_score < 50 ? '#ff4b4b'
+                : (asset.last_score < 80 ? '#faa61a' : '#27c93f'));
+
             const scoreDisplay = asset.last_score === null ? "Non scanné" : `${asset.last_score}/100`;
 
-            const verifiedBadge = asset.verified
-                ? '<span style="background: rgba(39, 201, 63, 0.2); color: #27c93f; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: bold; white-space: nowrap;">✓ VÉRIFIÉ</span>'
-                : '<span style="background: rgba(250, 166, 26, 0.2); color: #faa61a; padding: 3px 10px; border-radius: 12px; font-size: 0.7rem; font-weight: bold; white-space: nowrap;">⚠️ NON VÉRIFIÉ</span>';
+            // Badge vérifié ou non
+            const badgeHTML = asset.verified
+                ? '<span style="background: rgba(39, 201, 63, 0.2); color: #27c93f; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; margin-left: 8px;">✓ VÉRIFIÉ</span>'
+                : '<span style="background: rgba(250, 166, 26, 0.2); color: #faa61a; font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: bold; margin-left: 8px;">⚠️ NON VÉRIFIÉ</span>';
 
-            const verifyBtn = !asset.verified
-                ? `<button data-verify="${asset.id}" style="background: var(--brand-blue); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; white-space: nowrap;">🔐 Vérifier</button>`
+            // Bouton "Vérifier" — seulement si non vérifié ET code présent
+            const verifyBtnHTML = (!asset.verified && asset.verification_code)
+                ? `<button data-verify="${asset.id}" data-code="${asset.verification_code}" data-target="${asset.target}" style="background: var(--brand-blue); color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;">🔐 Vérifier</button>`
                 : '';
 
             card.innerHTML = `
                 <div style="flex: 1; min-width: 200px;">
-                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px; flex-wrap: wrap;">
-                        <p style="color: white; font-weight: bold; font-size: 1.1rem; margin: 0;">🌐 ${asset.target}</p>
-                        ${verifiedBadge}
-                    </div>
+                    <p style="color: white; font-weight: bold; font-size: 1.1rem; margin-bottom: 5px;">🌐 ${asset.target} ${badgeHTML}</p>
                     <p style="color: var(--text-muted); font-size: 0.85rem;">
                         Ajouté le ${asset.date_added}
                         ${asset.last_scan_date ? ` • Dernier scan : ${asset.last_scan_date}` : ''}
@@ -85,12 +95,12 @@ async function loadAssets() {
                     <div style="font-size: 1.2rem; font-weight: bold; color: ${scoreColor}; min-width: 80px; text-align: center;">
                         ${scoreDisplay}
                     </div>
-                    ${verifyBtn}
+                    ${verifyBtnHTML}
                     <button data-delete="${asset.id}" style="background: transparent; color: #ff4b4b; border: 1px solid #ff4b4b; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-weight: bold;">Supprimer</button>
                 </div>
             `;
 
-            // Changement de fréquence
+            // --- Changement de fréquence ---
             card.querySelector('select').addEventListener('change', async (e) => {
                 const newFreq = e.target.value;
                 const oldFreq = asset.scan_frequency;
@@ -147,11 +157,20 @@ async function loadAssets() {
                 });
             });
 
-            // Bouton Vérifier
-            card.querySelector('[data-verify]')?.addEventListener('click', () => openVerifyModal(asset));
+            // --- Bouton Vérifier ---
+            const verifyBtn = card.querySelector('[data-verify]');
+            if (verifyBtn) {
+                verifyBtn.addEventListener('click', () => {
+                    openVerifyModal(
+                        verifyBtn.dataset.verify,
+                        verifyBtn.dataset.code,
+                        verifyBtn.dataset.target
+                    );
+                });
+            }
 
-            // Suppression
-            card.querySelector('button[data-delete]').addEventListener('click', async () => {
+            // --- Bouton Supprimer ---
+            card.querySelector('[data-delete]').addEventListener('click', async () => {
                 if (!confirm(`Supprimer ${asset.target} de votre inventaire ?`)) return;
                 try {
                     await api.deleteAsset(asset.id);
@@ -169,50 +188,64 @@ async function loadAssets() {
     }
 }
 
-function openVerifyModal(asset) {
+// ==========================================
+// MODALE DE VÉRIFICATION
+// ==========================================
+function initVerifyModal() {
     const modal = document.getElementById('verifyModal');
-    if (!modal) {
-        console.error("❌ Modale verifyModal introuvable dans dashboard.html");
-        return;
-    }
+    const closeBtn = document.getElementById('closeVerifyModalBtn');
+    const cancelBtn = document.getElementById('verifyCancelBtn');
+    const checkBtn = document.getElementById('verifyCheckBtn');
+    const codeDisplay = document.getElementById('verifyCodeDisplay');
 
-    document.getElementById('verifyTarget').innerText = asset.target;
-    document.getElementById('verifyCode').innerText = asset.verification_code || '';
-    modal.style.display = 'flex';
+    if (!modal) return;
 
-    const copyBtn = document.getElementById('copyVerifyCodeBtn');
-    copyBtn.onclick = () => {
-        navigator.clipboard.writeText(asset.verification_code).then(() => {
-            copyBtn.innerText = '✅ Copié !';
-            setTimeout(() => copyBtn.innerText = '📋 Copier', 2000);
-        }).catch(() => {
-            alert("Impossible de copier. Sélectionnez le code manuellement.");
-        });
-    };
+    const close = () => modal.style.display = 'none';
+    closeBtn?.addEventListener('click', close);
+    cancelBtn?.addEventListener('click', close);
 
-    const verifyNowBtn = document.getElementById('verifyNowBtn');
-    verifyNowBtn.onclick = async () => {
-        verifyNowBtn.disabled = true;
-        verifyNowBtn.innerHTML = '⏳ Vérification...';
+    // Copier le code au clic
+    codeDisplay?.addEventListener('click', () => {
+        navigator.clipboard.writeText(codeDisplay.innerText);
+        codeDisplay.style.background = 'rgba(39, 201, 63, 0.2)';
+        setTimeout(() => codeDisplay.style.background = 'rgba(0,0,0,0.4)', 1000);
+    });
+
+    // Bouton "Vérifier maintenant"
+    checkBtn?.addEventListener('click', async () => {
+        if (!currentVerifyAssetId) return;
+
+        const resultDiv = document.getElementById('verifyResult');
+        resultDiv.style.display = 'block';
+        resultDiv.style.background = 'rgba(22, 28, 187, 0.2)';
+        resultDiv.style.color = 'white';
+        resultDiv.innerText = '⏳ Vérification en cours...';
+        checkBtn.disabled = true;
 
         try {
-            await api.verifyAsset(asset.id);
-            modal.style.display = 'none';
-            await loadAssets();
-            showConfirm({
-                icon: '🎉',
-                title: 'Site vérifié !',
-                message: `${asset.target} est maintenant vérifié. Le scan automatique est activé.`,
-                confirmText: 'OK',
-                isSuccess: true
-            });
-        } catch (error) {
-            verifyNowBtn.disabled = false;
-            verifyNowBtn.innerHTML = '✓ Vérifier maintenant';
-            alert(error.message);
-        }
-    };
+            await api.verifyAsset(currentVerifyAssetId);
+            resultDiv.style.background = 'rgba(39, 201, 63, 0.2)';
+            resultDiv.style.color = '#27c93f';
+            resultDiv.innerText = '✅ Site vérifié avec succès !';
 
-    document.getElementById('closeVerifyModalBtn').onclick = () => modal.style.display = 'none';
-    document.getElementById('verifyCancelBtn').onclick = () => modal.style.display = 'none';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                loadAssets();
+            }, 1500);
+        } catch (error) {
+            resultDiv.style.background = 'rgba(255, 75, 75, 0.2)';
+            resultDiv.style.color = '#ff4b4b';
+            resultDiv.innerText = '❌ ' + (error.message || 'Vérification échouée.');
+        } finally {
+            checkBtn.disabled = false;
+        }
+    });
+}
+
+function openVerifyModal(assetId, code, target) {
+    currentVerifyAssetId = assetId;
+    document.getElementById('verifyTarget').innerText = target;
+    document.getElementById('verifyCodeDisplay').innerText = code;
+    document.getElementById('verifyResult').style.display = 'none';
+    document.getElementById('verifyModal').style.display = 'flex';
 }

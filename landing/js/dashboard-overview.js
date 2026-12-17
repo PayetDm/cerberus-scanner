@@ -11,6 +11,8 @@ export function setProStatus(status) {
 export function initOverview() {
     updatePremiumUI();
     loadOverviewData();
+    loadBenchmark();  // 🆕
+    initBenchmarkToggle();  // 🆕
 }
 
 function updatePremiumUI() {
@@ -18,13 +20,18 @@ function updatePremiumUI() {
     const graphTeaser = document.getElementById('graphTeaser');
     if (!kpiPlan) return;
 
+    // 🆕 Récupérer le petit texte sous le plan
+    const planSubtext = kpiPlan.nextElementSibling;
+
     if (isPro) {
         kpiPlan.innerText = "Pro";
         kpiPlan.style.color = "#27c93f";
+        if (planSubtext) planSubtext.innerText = "Toutes fonctionnalités actives";
         if (graphTeaser) graphTeaser.style.display = 'none';
     } else {
         kpiPlan.innerText = "Gratuit";
         kpiPlan.style.color = "#faa61a";
+        if (planSubtext) planSubtext.innerText = "Passez à Pro";
         if (graphTeaser) graphTeaser.style.display = 'block';
     }
 }
@@ -137,4 +144,37 @@ async function openReport(id) {
     } catch (error) {
         alert("Impossible de charger le rapport.");
     }
+}
+
+// --- Chargement du benchmark ---
+async function loadBenchmark() {
+    const benchmarkValue = document.getElementById('benchmarkValue');
+    if (!benchmarkValue) return;
+
+    try {
+        const data = await api.benchmark();
+        if (data.average_score !== null) {
+            benchmarkValue.innerText = `${data.average_score}/100`;
+        } else {
+            benchmarkValue.innerText = "Pas encore de données";
+            benchmarkValue.style.color = "var(--text-muted)";
+        }
+    } catch (error) {
+        console.log("Erreur benchmark:", error);
+    }
+}
+
+// --- Toggle de l'explication du benchmark ---
+export function initBenchmarkToggle() {
+    const toggle = document.getElementById('benchmarkToggle');
+    const explanation = document.getElementById('benchmarkExplanation');
+    const icon = document.getElementById('benchmarkIcon');
+    
+    if (!toggle) return;
+    
+    toggle.addEventListener('click', () => {
+        const isHidden = explanation.style.display === 'none';
+        explanation.style.display = isHidden ? 'block' : 'none';
+        icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+    });
 }

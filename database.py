@@ -197,11 +197,11 @@ def add_asset(user_email, target):
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
     date_str = datetime.now().strftime("%Y-%m-%d %H:%M")
-    code = f"cerbervs-verify-{secrets.token_hex(8)}"
+    code = f"cerbervs-verify-{secrets.token_hex(8)}"  # 🆕 Génération du code
     try:
         cursor.execute(
             "INSERT INTO assets (user_email, target, date_added, verified, verification_code) VALUES (?, ?, ?, 0, ?)",
-            (user_email, target, date_str, code)
+            (user_email, target, date_str, code)  # 🆕 code dans le tuple
         )
         conn.commit()
         asset_id = cursor.lastrowid
@@ -256,3 +256,15 @@ init_db()
 init_trial_db()
 init_schedule_db()
 init_assets_db()
+
+# ==========================================
+# 7. MOYENNE DES SCORES (BENCHMARK)
+# ==========================================
+def get_benchmark_avg():
+    """Moyenne des scores de tous les scans (tous utilisateurs confondus)."""
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute("SELECT AVG(score) FROM scans WHERE score IS NOT NULL")
+    result = cursor.fetchone()[0]
+    conn.close()
+    return round(result, 1) if result is not None else None

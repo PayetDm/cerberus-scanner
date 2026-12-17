@@ -84,6 +84,38 @@
         </div>
     </div>
 
+    <!-- Modale de Vérification -->
+    <div id="verifyModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 600px;">
+            <span class="close-modal" id="closeVerifyModalBtn">&times;</span>
+            <h2 style="margin-bottom: 15px;">🔐 Vérifier la propriété</h2>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">
+                Pour prouver que vous êtes propriétaire de <strong id="verifyTarget" style="color: white;">...</strong>, créez un fichier à la racine de votre site.
+            </p>
+
+            <div style="background: rgba(22, 28, 187, 0.1); border-left: 4px solid var(--brand-blue); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                <p style="color: white; margin-bottom: 10px; font-weight: 600;">📋 Instructions</p>
+                <ol style="color: var(--text-muted); line-height: 1.8; padding-left: 20px;">
+                    <li>Créez un fichier nommé <code style="color: white; background: rgba(0,0,0,0.3); padding: 2px 6px; border-radius: 4px;">cerbervs.txt</code> à la racine de votre site</li>
+                    <li>Copiez-y exactement ce code :</li>
+                </ol>
+                <div style="margin-top: 15px; padding: 15px; background: rgba(0,0,0,0.4); border-radius: 8px; font-family: monospace; font-size: 0.95rem; color: #27c93f; user-select: all; cursor: pointer; text-align: center;" id="verifyCodeDisplay">
+                    ...
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; text-align: center;">
+                    👆 Cliquez pour copier
+                </p>
+            </div>
+
+            <div id="verifyResult" style="display: none; margin-bottom: 20px; padding: 15px; border-radius: 8px; text-align: center;"></div>
+
+            <div style="display: flex; gap: 15px;">
+                <button id="verifyCancelBtn" class="btn-secondary" style="flex: 1; padding: 12px;">Fermer</button>
+                <button id="verifyCheckBtn" class="btn-primary" style="flex: 1; padding: 12px;">✓ Vérifier maintenant</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Modale de Vérification de propriété -->
     <div id="verifyModal" class="modal">
         <div class="modal-content glass-card" style="max-width: 600px;">
@@ -140,7 +172,18 @@
                             <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">Score Actuel</p>
                             <h3 id="kpiScore" style="font-size: 2.5rem; color: white; margin: 0;">--</h3>
                             <p style="color: var(--text-muted); font-size: 0.8rem; margin-top: 4px;">/ 100</p>
+                            
+                            <!-- 🆕 Moyenne des PME avec explication -->
+                            <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--glass-border); font-size: 0.85rem;">
+                                <div id="benchmarkToggle" style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; color: var(--text-muted);">
+                                <span>Moyenne des PME : <span id="benchmarkValue" style="color: white; font-weight: bold;">--</span></span>
+                                <span id="benchmarkIcon" style="transition: transform 0.2s;">ℹ️</span>
+                            </div>
+                            <div id="benchmarkExplanation" style="display: none; margin-top: 10px; padding: 12px; background: rgba(22, 28, 187, 0.1); border-radius: 8px; font-size: 0.8rem; color: var(--text-muted); line-height: 1.5;">
+                                La <strong style="color: white;">moyenne des PME</strong> est calculée à partir de tous les scans effectués sur Cerbervs (anonymisés). Elle vous permet de voir si votre sécurité est au-dessus ou en dessous de la moyenne des autres entreprises.
+                            </div>
                         </div>
+                    </div>
                         <div class="glass-card" style="padding: 25px; animation: none;">
                             <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">Total Scans</p>
                             <h3 id="kpiTotalScans" style="font-size: 2.5rem; color: white; margin: 0;">--</h3>

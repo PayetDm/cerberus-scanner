@@ -61,29 +61,68 @@
         </div>
     </div>
 
-    <!-- HERO -->
-    <section class="hero">
+    <!-- HERO SECTION - STYLE MODERNE / DISCORD -->
+    <section class="hero-modern">
+        <!-- Formes lumineuses en arrière-plan -->
+        <div class="hero-blob hero-blob-1"></div>
+        <div class="hero-blob hero-blob-2"></div>
+
         <div class="hero-content">
+            <span class="hero-badge">🚀 La sécurité réinventée par l'IA</span>
             <h1>LE GARDIEN DE VOTRE INFRASTRUCTURE AU SERVICE DE VOTRE SÉCURITÉ.</h1>
             <p>Détectez les vulnérabilités, anticipez les menaces et protégez vos données avec une IA autonome et des experts. Cerbervs veille sur vous, 24h/24.</p>
+            
             <div class="cta-group">
                 <a href="console.html" class="btn-large btn-primary">Lancer un scan gratuit</a>
                 <a href="#pricing" class="btn-large btn-secondary">Voir les tarifs</a>
             </div>
-            <div class="hero-visual">
-                <div class="mockup-monitor">
-                    <div class="mockup-screen">
-                        <div class="mockup-header">
-                            <span class="dot red"></span>
-                            <span class="dot yellow"></span>
-                            <span class="dot green"></span>
-                            <span class="mockup-title">cerbervs -- scan</span>
+        </div>
+
+        <div class="hero-visual">
+            <!-- Éléments flottants "Discord" -->
+            <div class="floating-badge badge-1">
+                <div class="badge-icon">🔒</div>
+                <div class="badge-text">SSL Sécurisé</div>
+            </div>
+            <div class="floating-badge badge-2">
+                <div class="badge-icon">🛡️</div>
+                <div class="badge-text">Scan Terminé</div>
+            </div>
+
+            <!-- Interface principale (Style Dashboard) -->
+            <div class="dashboard-mockup">
+                <div class="mockup-sidebar">
+                    <div class="sidebar-item active">Dashboard</div>
+                    <div class="sidebar-item">Scans</div>
+                    <div class="sidebar-item">Rapports</div>
+                    <div class="sidebar-item">Alertes <span class="badge-alert">2</span></div>
+                </div>
+                <div class="mockup-main">
+                    <div class="mockup-header">
+                        <span class="title">Cerbervs AI • Vista de sécurité</span>
+                        <div class="user-avatar"></div>
+                    </div>
+                    <div class="mockup-grid">
+                        <div class="card stat-card">
+                            <small>Score de sécurité</small>
+                            <h3>98/100</h3>
+                            <div class="progress-bar"><div class="fill" style="width: 98%"></div></div>
                         </div>
-                        <div class="mockup-body">
-                            <p>[+] Initialisation de Cerbervs AI...</p>
-                            <p>[+] Scan Nmap en cours...</p>
-                            <p class="alert">[ALERTE] Vulnérabilité critique détectée !</p>
-                            <p class="success">[OK] Rapport généré par l'IA.</p>
+                        <div class="card alert-card">
+                            <small>Menaces bloquées</small>
+                            <h3>12</h3>
+                            <p class="text-green">Aucune faille critique</p>
+                        </div>
+                        <div class="card full-width">
+                            <small>Activité récente</small>
+                            <div class="activity-list">
+                                <div class="activity-item">
+                                    <span class="dot green"></span> Scan quotidien complété
+                                </div>
+                                <div class="activity-item">
+                                    <span class="dot yellow"></span> Mise à jour des règles
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -91,35 +130,84 @@
         </div>
     </section>
 
-    <!-- FEATURES -->
+    <!-- FEATURE 1 : Détection -->
     <section class="feature-section">
-        <div class="feature-text">
-            <h2>DÉTECTE L'INDÉTECTABLE.</h2>
-            <p>Notre moteur LLM analyse en temps réel les logs de vos serveurs. Il repère les comportements suspects, identifie les failles et prévient votre équipe avant que la catastrophe n'arrive.</p>
-        </div>
-        <div class="feature-visual glass-card">
-            <div class="mock-terminal">
-                <div class="mock-dot red"></div>
-                <div class="mock-dot yellow"></div>
-                <div class="mock-dot green"></div>
-                <p class="text-red">[ALERTE] Injection SQL détectée sur le port 80 !</p>
-                <p>Action : Blocage de l'IP 192.168.1.99...</p>
+        <div class="glass-card" style="padding: 40px; display: flex; gap: 40px; align-items: center;">
+            <div class="feature-text" style="flex: 1; margin-bottom: 0;">
+                <h2>DÉTECTE L'INDÉTECTABLE.</h2>
+                <p>Notre moteur LLM analyse en temps réel les logs de vos serveurs. Il repère les comportements suspects, identifie les failles et prévient votre équipe avant que la catastrophe n'arrive.</p>
+            </div>
+            <div class="feature-visual" style="flex: 1; min-width: 300px;">
+                <div class="mock-terminal">
+                    <div class="mock-dot red"></div>
+                    <div class="mock-dot yellow"></div>
+                    <div class="mock-dot green"></div>
+                    <p class="text-red">[ALERTE] Injection SQL détectée sur le port 80 !</p>
+                    <p>Action : Blocage de l'IP 192.168.1.99...</p>
+                </div>
             </div>
         </div>
     </section>
 
+    <!-- FEATURE 2 : Rapports -->
     <section class="feature-section reverse">
-        <div class="feature-visual glass-card">
-            <div class="mock-report">
-                <h3>Rapport de Sécurité</h3>
-                <div class="bar"></div>
-                <div class="bar short"></div>
-                <p class="text-green">✅ Aucune faille critique trouvée.</p>
+        <div class="glass-card" style="padding: 40px; display: flex; gap: 40px; align-items: center;">
+            <div class="feature-text" style="flex: 1; margin-bottom: 0;">
+                <h2>DES RAPPORTS D'EXPERTS, INSTANTANÉMENT.</h2>
+                <p>Marre des scans illisibles ? Cerbervs vous rédige un rapport clair, en français, avec les commandes exactes pour corriger chaque faille.</p>
+            </div>
+            <div class="feature-visual" style="flex: 1; min-width: 300px;">
+                <div class="mock-report">
+                    <h3>Rapport de Sécurité</h3>
+                    <div class="bar"></div>
+                    <div class="bar short"></div>
+                    <p class="text-green">✅ Aucune faille critique trouvée.</p>
+                </div>
             </div>
         </div>
-        <div class="feature-text">
-            <h2>DES RAPPORTS D'EXPERTS, INSTANTANÉMENT.</h2>
-            <p>Marre des scans illisibles ? Cerbervs vous rédige un rapport clair, en français, avec les commandes exactes pour corriger chaque faille.</p>
+    </section>
+
+    <!-- Section Confiance -->
+    <section class="trust-section" style="padding: 60px 10%; text-align: center;">
+        <h3 style="color: var(--text-muted); font-size: 1rem; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 30px;">Construit avec les meilleures technologies</h3>
+        <div style="display: flex; justify-content: center; align-items: center; gap: 60px; flex-wrap: wrap; opacity: 0.6;">
+            <div style="color: white; font-weight: bold; font-size: 1.2rem;">FastAPI</div>
+            <div style="color: white; font-weight: bold; font-size: 1.2rem;">PostgreSQL</div>
+            <div style="color: white; font-weight: bold; font-size: 1.2rem;">Groq AI</div>
+            <div style="color: white; font-weight: bold; font-size: 1.2rem;">Nmap</div>
+            <div style="color: white; font-weight: bold; font-size: 1.2rem;">Nuclei</div>
+        </div>
+    </section>
+
+        <!-- Section Garanties -->
+    <section class="guarantees-section" style="padding: 60px 10%; background: rgba(22, 28, 187, 0.1); border-radius: 30px; margin: 0 10% 60px 10%;">
+        <h2 style="text-align: center; margin-bottom: 40px;">Nos Engagements</h2>
+        <div style="display: flex; gap: 40px; flex-wrap: wrap; justify-content: center;">
+            
+            <div style="flex: 1; min-width: 250px; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🛡️</div>
+                <h4 style="color: white; margin-bottom: 10px;">Données en Europe</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Hébergement sécurisé en Europe à venir. Architecture pensée pour la conformité RGPD.</p>
+            </div>
+            
+            <div style="flex: 1; min-width: 250px; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">📋</div>
+                <h4 style="color: white; margin-bottom: 10px;">Rapports Signés</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">PDF horodatés et exploitables en cas de contrôle.</p>
+            </div>
+            
+            <div style="flex: 1; min-width: 250px; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🤖</div>
+                <h4 style="color: white; margin-bottom: 10px;">Support IA 24/7</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">IA disponible instantanément 24/7. Escalade humaine sous 48h (plan Entreprise).</p>
+            </div>
+            
+            <div style="flex: 1; min-width: 250px; text-align: center;">
+                <div style="font-size: 3rem; margin-bottom: 15px;">🔒</div>
+                <h4 style="color: white; margin-bottom: 10px;">Non-Intrusif</h4>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Jamais d'attaque active sans votre accord écrit.</p>
+            </div>
+            
         </div>
     </section>
 
@@ -130,36 +218,59 @@
             <p>Choisissez le plan qui correspond à vos besoins.</p>
         </div>
         
-        <div style="display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 1000px;">
+        <div style="display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 1100px;">
+            
+            <!-- GRATUIT -->
             <div class="glass-card" style="flex: 1; min-width: 300px; padding: 40px; text-align: center;">
                 <h3 style="color: white; font-size: 1.5rem; margin-bottom: 10px;">Gratuit</h3>
                 <div style="font-size: 3rem; font-weight: 900; color: white; margin-bottom: 20px;">0€</div>
                 <ul style="list-style: none; padding: 0; color: var(--text-muted); line-height: 2; margin-bottom: 30px; text-align: left;">
                     <li>✅ 1 essai gratuit (sans compte)</li>
                     <li>✅ 3 scans par mois (avec compte)</li>
+                    <li><strong>✅ Diagnostic complet :</strong> Tous les problèmes visibles</li>
                     <li>✅ Score & Synthèse IA</li>
                     <li>❌ Actions Prioritaires (floutées)</li>
-                    <li>❌ Détails Techniques (floutés)</li>
-                    <li>❌ Scan automatique</li>
-                    <li>❌ Alertes Discord</li>
+                    <li>❌ Rapport PDF signé</li>
+                    <li>❌ Benchmark sectoriel</li>
+                    <li>❌ Support IA & Ingénieur</li>
                 </ul>
-                <button class="btn-secondary" style="width: 100%;" disabled>Plan Actuel</button>
+                <button class="btn-secondary" style="width: 100%;">Plan Actuel</button>
             </div>
 
+            <!-- PRO -->
             <div class="glass-card" style="flex: 1; min-width: 300px; padding: 40px; text-align: center; border: 2px solid var(--brand-blue); box-shadow: 0 0 30px rgba(22, 28, 187, 0.3);">
                 <h3 style="color: var(--brand-blue); font-size: 1.5rem; margin-bottom: 10px;">Pro</h3>
                 <div style="font-size: 3rem; font-weight: 900; color: white; margin-bottom: 20px;">49€<span style="font-size: 1rem; color: var(--text-muted);">/mois</span></div>
                 <ul style="list-style: none; padding: 0; color: var(--text-main); line-height: 2; margin-bottom: 30px; text-align: left;">
+                    <li><strong>✅ Tout le plan Gratuit, plus :</strong></li>
                     <li>✅ Scans illimités</li>
-                    <li>✅ Actions Prioritaires débloquées</li>
-                    <li>✅ Détails Techniques (CVE)</li>
-                    <li>✅ Inventaire multi-sites</li>
-                    <li>✅ Scan automatique (quotidien/hebdo/mensuel)</li>
-                    <li>✅ Dashboard & Graphiques</li>
-                    <li>✅ Alertes Discord intelligentes</li>
+                    <li>✅ Actions Prioritaires & Solutions</li>
+                    <li>✅ Rapport PDF signé & Horodaté</li>
+                    <li>✅ Benchmark sectoriel</li>
+                    <li>✅ Scan automatique (Quotidien/Hebdo/Mensuel)</li>
+                    <li>✅ Support IA + Escalade Ingénieur</li>
+                    <li>✅ Badge de Confiance sur votre site</li>
                 </ul>
                 <button id="upgradeBtn" class="btn-primary" style="width: 100%;">Passer à Pro</button>
             </div>
+
+            <!-- ENTREPRISE -->
+            <div class="glass-card" style="flex: 1; min-width: 300px; padding: 40px; text-align: center;">
+                <h3 style="color: white; font-size: 1.5rem; margin-bottom: 10px;">Entreprise</h3>
+                <div style="font-size: 3rem; font-weight: 900; color: white; margin-bottom: 20px;">99€<span style="font-size: 1rem; color: var(--text-muted);">/mois</span></div>
+                <ul style="list-style: none; padding: 0; color: var(--text-main); line-height: 2; margin-bottom: 30px; text-align: left;">
+                    <li><strong>✅ Tout le plan Pro, plus :</strong></li>
+                    <li>✅ Jusqu'à 5 sites surveillés</li>
+                    <li>✅ Ingénieur Sécurité Dédié (&lt; 2h réponse)</li>
+                    <li>✅ Support Prioritaire (Email & Téléphone)</li>
+                    <li>✅ Alertes multi-canaux (Slack, SMS, Email)</li>
+                    <li>✅ Module Conformité RGPD/ANSSI Avancé</li>
+                    <li>✅ Webhook & Intégrations SIEM</li>
+                    <li>✅ Facturation dédiée & DPA</li>
+                </ul>
+                <button class="btn-secondary" style="width: 100%;">Contacter l'équipe</button>
+            </div>
+
         </div>
     </section>
 
