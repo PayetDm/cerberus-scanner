@@ -11,25 +11,48 @@ from contextlib import asynccontextmanager
 # THIRD-PARTY
 # ==========================================
 import requests as http_requests
-from fastapi import FastAPI, HTTPException, Depends, status, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from fastapi.security import OAuth2PasswordBearer
-from jose import jwt, JWTError
+from jose import JWTError, jwt
 from pydantic import BaseModel
 
 # ==========================================
 # LOCAL
 # ==========================================
 from auth import (
-    UserCreate, Token, get_password_hash, verify_password,
-    create_access_token, get_current_user, DB_FILE, SECRET_KEY, ALGORITHM
+    ALGORITHM,
+    DB_FILE,
+    SECRET_KEY,
+    Token,
+    UserCreate,
+    create_access_token,
+    get_current_user,
+    get_password_hash,
+    verify_password,
 )
 from database import (
-    save_scan, get_all_scans, get_scan_report, count_user_scans,
-    has_used_trial, record_trial_scan, get_schedule, save_schedule,
-    add_asset, remove_asset, get_user_assets, update_asset_frequency, 
-    verify_asset, get_benchmark_avg, get_user_webhook, set_user_webhook, add_alert
+    add_alert,
+    add_asset,
+    count_user_scans,
+    get_all_scans,
+    get_benchmark_avg,
+    get_scan_meta,
+    get_scan_report,
+    get_schedule,
+    get_user_assets,
+    get_user_webhook,
+    has_used_trial,
+    record_trial_scan,
+    remove_asset,
+    save_scan,
+    save_schedule,
+    set_user_webhook,
+    update_asset_frequency,
+    verify_asset,
 )
+from reporter import generate_pdf_report
 from scanner import perform_full_scan
 from scheduler import start_scheduler, stop_scheduler
 
@@ -37,6 +60,7 @@ from scheduler import start_scheduler, stop_scheduler
 # CONFIGURATION (après les imports)
 # ==========================================
 logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -99,11 +123,11 @@ def login(user: UserCreate):
     return {"access_token": access_token, "token_type": "bearer"}
 
 @app.get("/auth/me")
-def get_me(current_user: dict = Depends(get_current_user)):
+def get_me(current_user: dict = Depends(get_current_user)):  # noqa: B008
     return current_user
 
 @app.post("/auth/upgrade")
-def upgrade_to_pro(current_user: dict = Depends(get_current_user)):
+def upgrade_to_pro(current_user: dict = Depends(get_current_user)):  # noqa: B008
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
     cursor.execute("UPDATE users SET is_pro = 1 WHERE email = ?", (current_user["email"],))
@@ -180,12 +204,14 @@ class ScheduleRequest(BaseModel):
     frequency: str
     target: str
 
+current_user_dependency = Depends(get_current_user)
+
 @app.get("/schedule")
-def get_user_schedule(current_user: dict = Depends(get_current_user)):
+def get_user_schedule(current_user: dict = current_user_dependency):
     return get_schedule(current_user["email"])
 
 @app.post("/schedule")
-def set_user_schedule(req: ScheduleRequest, current_user: dict = Depends(get_current_user)):
+def set_user_schedule(req: ScheduleRequest, current_user: dict = current_user_dependency):
     if not current_user["is_pro"]:
         raise HTTPException(status_code=403, detail="Le scan automatique est réservé aux membres Pro.")
     save_schedule(current_user["email"], req.frequency, req.target)
@@ -198,7 +224,7 @@ class AssetRequest(BaseModel):
     target: str
 
 @app.get("/assets")
-def list_assets(current_user: dict = Depends(get_current_user)):
+def list_assets(current_user: dict = current_user_dependency):
     assets = get_user_assets(current_user["email"])
     # Convertir en liste de dicts pour un JSON propre
     return [
@@ -216,7 +242,7 @@ def list_assets(current_user: dict = Depends(get_current_user)):
     ]
 
 @app.post("/assets")
-def create_asset(request: AssetRequest, current_user: dict = Depends(get_current_user)):
+def create_asset(request: AssetRequest, current_user: dict = current_user_dependency):
     if not current_user["is_pro"]:
         # On peut imaginer une limite : gratuit = 1 site, pro = illimité
         existing = get_user_assets(current_user["email"])
@@ -230,7 +256,7 @@ def create_asset(request: AssetRequest, current_user: dict = Depends(get_current
     return {"id": asset_id, "message": "Site ajouté avec succès."}
 
 @app.post("/assets/{asset_id}/verify")
-def verify_asset_endpoint(asset_id: int, current_user: dict = Depends(get_current_user)):
+def verify_asset_endpoint(asset_id: int, current_user: dict = current_user_dependency):
     # 1. Récupérer l'asset
     assets = get_user_assets(current_user["email"])
     asset = next((a for a in assets if a[0] == asset_id), None)
@@ -250,8 +276,8 @@ def verify_asset_endpoint(asset_id: int, current_user: dict = Depends(get_curren
         if r.status_code == 200 and code in r.text:
             verify_asset(current_user["email"], asset_id)
             return {"verified": True, "method": "file", "message": "Site vérifié avec succès."}
-    except Exception:
-        pass
+    except http_requests.RequestException as exc:
+        logging.getLogger(__name__).warning("Impossible de récupérer le fichier de vérification depuis %s: %s", file_url, exc)
     
     raise HTTPException(
         status_code=400, 
@@ -259,7 +285,7 @@ def verify_asset_endpoint(asset_id: int, current_user: dict = Depends(get_curren
     )
 
 @app.delete("/assets/{asset_id}")
-def delete_asset(asset_id: int, current_user: dict = Depends(get_current_user)):
+def delete_asset(asset_id: int, current_user: dict = current_user_dependency):
     success = remove_asset(current_user["email"], asset_id)
     if not success:
         raise HTTPException(status_code=404, detail="Site introuvable.")
@@ -269,7 +295,7 @@ class FrequencyUpdate(BaseModel):
     frequency: str
 
 @app.patch("/assets/{asset_id}/frequency")
-def update_frequency(asset_id: int, payload: FrequencyUpdate, current_user: dict = Depends(get_current_user)):
+def update_frequency(asset_id: int, payload: FrequencyUpdate, current_user: dict = current_user_dependency):
     allowed = ["disabled", "daily", "weekly", "monthly"]
     if payload.frequency not in allowed:
         raise HTTPException(status_code=400, detail=f"Fréquence invalide. Valeurs autorisées : {allowed}")
@@ -290,12 +316,12 @@ class WebhookRequest(BaseModel):
     webhook_url: str
 
 @app.get("/auth/webhook")
-def get_webhook(current_user: dict = Depends(get_current_user)):
+def get_webhook(current_user: dict = current_user_dependency):
     url = get_user_webhook(current_user["email"])
     return {"webhook_url": url or ""}
 
 @app.post("/auth/webhook")
-def set_webhook(req: WebhookRequest, current_user: dict = Depends(get_current_user)):
+def set_webhook(req: WebhookRequest, current_user: dict = current_user_dependency):
     url = req.webhook_url.strip()
     if url and not url.startswith("https://"):
         raise HTTPException(status_code=400, detail="L'URL du webhook doit commencer par https://")
@@ -303,7 +329,7 @@ def set_webhook(req: WebhookRequest, current_user: dict = Depends(get_current_us
     return {"message": "Webhook enregistré.", "webhook_url": url}
 
 @app.post("/alerts/test")
-def send_test_alert(current_user: dict = Depends(get_current_user)):
+def send_test_alert(current_user: dict = current_user_dependency):
     """Crée une alerte de test qui sera envoyée par le dispatcher."""
     add_alert(
         current_user["email"],
@@ -318,7 +344,7 @@ def send_test_alert(current_user: dict = Depends(get_current_user)):
 # ROUTES DE BENCHMARK
 # ==========================================
 @app.get("/benchmark")
-def get_benchmark(current_user: dict = Depends(get_current_user)):
+def get_benchmark(current_user: dict = current_user_dependency):
     avg = get_benchmark_avg()
     return {"average_score": avg}
 
@@ -326,13 +352,13 @@ def get_benchmark(current_user: dict = Depends(get_current_user)):
 # ROUTES D'HISTORIQUE
 # ==========================================
 @app.get("/history")
-def history(current_user: dict = Depends(get_current_user)):
+def history(current_user: dict = current_user_dependency):
     if not current_user["is_pro"]:
         raise HTTPException(status_code=403, detail="Fonctionnalité réservée aux membres Pro.")
     return get_all_scans(current_user["email"])
 
 @app.get("/history/{scan_id}")
-def history_detail(scan_id: int, current_user: dict = Depends(get_current_user)):
+def history_detail(scan_id: int, current_user: dict = current_user_dependency):
     if not current_user["is_pro"]:
         raise HTTPException(status_code=403, detail="Fonctionnalité réservée aux membres Pro.")
     
@@ -340,3 +366,36 @@ def history_detail(scan_id: int, current_user: dict = Depends(get_current_user))
     if not report:
         raise HTTPException(status_code=404, detail="Rapport introuvable")
     return {"report": report}
+
+@app.get("/history/{scan_id}/pdf")
+def download_pdf(scan_id: int, current_user: dict = Depends(get_current_user)):  # noqa: B008
+    if not current_user["is_pro"]:
+        raise HTTPException(status_code=403, detail="Le rapport PDF est réservé aux membres Pro.")
+
+    report = get_scan_report(scan_id, current_user["email"])
+    if not report:
+        raise HTTPException(status_code=404, detail="Rapport introuvable.")
+
+    meta = get_scan_meta(scan_id, current_user["email"])
+    if not meta:
+        raise HTTPException(status_code=404, detail="Métadonnées introuvables.")
+
+    target, scan_date = meta
+
+    pdf_bytes, signature = generate_pdf_report(
+        target=target,
+        user_email=current_user["email"],
+        report_text=report,
+        scan_date=scan_date,
+    )
+
+    safe_target = target.replace(":", "_").replace("/", "_")
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="cerbervs-{safe_target}-{scan_id}.pdf"',
+            "X-Cerbervs-Signature": signature,
+        }
+    )

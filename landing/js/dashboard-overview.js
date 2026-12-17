@@ -140,6 +140,39 @@ async function openReport(id) {
     try {
         const data = await api.report(id);
         document.getElementById('modalReportContent').innerHTML = marked.parse(data.report);
+        document.getElementById('modalReportContent').innerHTML = marked.parse(data.report);
+
+// 🆕 Ajouter le bouton de téléchargement
+const pdfBtn = document.getElementById('downloadPdfBtn');
+if (pdfBtn) pdfBtn.remove(); // Éviter les doublons
+
+const btn = document.createElement('button');
+btn.id = 'downloadPdfBtn';
+btn.className = 'btn-primary';
+btn.innerText = '📄 Télécharger le rapport PDF';
+btn.style.cssText = 'margin-top: 20px; width: 100%; padding: 12px;';
+btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    btn.innerText = '⏳ Génération du PDF...';
+    try {
+        const blob = await api.downloadPdf(id);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cerbervs-rapport-${id}.pdf`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        btn.disabled = false;
+        btn.innerText = '📄 Télécharger le rapport PDF';
+    } catch (error) {
+        alert("Erreur PDF : " + error.message);
+        btn.disabled = false;
+        btn.innerText = '📄 Télécharger le rapport PDF';
+    }
+});
+        document.getElementById('modalReportContent').appendChild(btn);
         document.getElementById('reportModal').style.display = "flex";
     } catch (error) {
         alert("Impossible de charger le rapport.");

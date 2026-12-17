@@ -373,6 +373,18 @@ def get_previous_scan_score(user_email, target):
     conn.close()
     return row[0] if row else None
 
+def get_scan_meta(scan_id: int, user_email: str):
+    """Retourne (target, date) pour un scan donné, ou None."""
+    conn = sqlite3.connect(DB_FILE)
+    cursor = conn.cursor()
+    cursor.execute(
+        "SELECT target, date FROM scans WHERE id = ? AND user_email = ?",
+        (scan_id, user_email)
+    )
+    row = cursor.fetchone()
+    conn.close()
+    return row if row else None
+
 # Appels des initialisations
 init_alerts_db()
 init_users_webhook_column()

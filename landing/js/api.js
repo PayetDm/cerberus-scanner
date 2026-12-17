@@ -37,23 +37,26 @@ export const api = {
     addAsset: (target) => request('/assets', { method: 'POST', body: JSON.stringify({ target }) }),
     deleteAsset: (id) => request(`/assets/${id}`, { method: 'DELETE' }),
     updateFrequency: (id, frequency) => request(`/assets/${id}/frequency`, { method: 'PATCH', body: JSON.stringify({ frequency }) }),
+    verifyAsset: (id) => request(`/assets/${id}/verify`, { method: 'POST' }),
 
-    // 🆕 Assets (Inventaire des sites)
-    assets: () => request('/assets'),
-    addAsset: (target) => request('/assets', { method: 'POST', body: JSON.stringify({ target }) }),
-    deleteAsset: (id) => request(`/assets/${id}`, { method: 'DELETE' }),
-    updateFrequency: (id, frequency) => request(`/assets/${id}/frequency`, { method: 'PATCH', body: JSON.stringify({ frequency }) }),
-    verifyAsset: (id) => request(`/assets/${id}/verify`, { method: 'POST' }),   // 🆕
-    
     // Benchmark
     benchmark: () => request('/benchmark'),
-
-    // 🆕 Assets (Inventaire des sites)
-    verifyAsset: (id) => request(`/assets/${id}/verify`, { method: 'POST' }),
 
     // 🆕 Webhook + Alertes
     getWebhook: () => request('/auth/webhook'),
     setWebhook: (webhook_url) => request('/auth/webhook', { method: 'POST', body: JSON.stringify({ webhook_url }) }),
     testAlert: () => request('/alerts/test', { method: 'POST' }),
+
+    downloadPdf: async (id) => {
+        const token = getToken();
+        const res = await fetch(`${API_URL}/history/${id}/pdf`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.detail || `Erreur ${res.status}`);
+        }
+        return await res.blob(); // Retourne un Blob, pas du JSON
+    },
 };
 
