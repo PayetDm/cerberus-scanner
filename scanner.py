@@ -41,7 +41,7 @@ def run_nmap(target):
             return result.stdout
         except subprocess.TimeoutExpired:
             return "Erreur Nmap : Timeout (le site met trop de temps à répondre)."
-        except Exception as e:
+        except Exception as e:  #  noqa : BLE001
             return f"Erreur Nmap : {e}"
 
 def run_nuclei(target_url):
@@ -82,7 +82,7 @@ def search_cve(service, version):
             desc = next((d["value"] for d in item["cve"]["descriptions"] if d["lang"] == "en"), "")
             cves.append(f"{cve_id}: {desc[:150]}...")
         return cves
-    except Exception:
+    except Exception:  #   noqa : BLE001
         return []
 
 def extract_services(scan_output):
@@ -96,7 +96,6 @@ def extract_services(scan_output):
 
 def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
     cve_context = ""
-    # LA BOUCLE SERT UNIQUEMENT À CONSTRUIRE LE CONTEXTE
     for service, cves in mapped_cves.items():
         cve_context += f"\nService : {service}\n"
         if cves:
@@ -104,9 +103,8 @@ def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
         else:
             cve_context += "CVE trouvées : Aucune.\n"
 
-    # LE PROMPT ET L'APPEL À L'IA SONT EN DEHORS DE LA BOUCLE
     prompt = f"""
-    Tu es Cerberus Guardian, un expert en cybersécurité. Tu dois générer un rapport à deux niveaux :
+    Tu es Cerbervs Guardian, un expert en cybersécurité. Tu dois générer un rapport à deux niveaux :
     - Un niveau "Exécutif" (pour le dirigeant, sans jargon).
     - Un niveau "Technique" (pour les experts IT, avec les détails et commandes).
 
@@ -123,6 +121,9 @@ def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
     [RESUME]
     (Explique en 2 ou 3 phrases simples si l'infrastructure est sécurisée ou non, sans utiliser de jargon technique.)
 
+    [PROBLEMES]
+    (Liste à puces des problèmes de sécurité détectés : ports exposés, services obsolètes, CVE identifiées, mauvaises configurations. Sois factuel et précis. NE DONNE PAS de commandes de correction ni de solutions dans cette section.)
+
     [ACTIONS_PRIORITAIRES]
     (Liste à puces des 3 actions les plus urgentes à réaliser avec des termes simples.)
 
@@ -134,14 +135,14 @@ def analyze_with_ai(scan_result, mapped_cves, nuclei_result):
         completion = client.chat.completions.create(
             model=MODEL,
             messages=[
-                {"role": "system", "content": "Tu es Cerberus Guardian, un assistant de sécurité."},
+                {"role": "system", "content": "Tu es Cerbervs Guardian, un assistant de sécurité."},
                 {"role": "user", "content": prompt}
             ],
             temperature=0.2,
             max_tokens=1500
         )
         return completion.choices[0].message.content
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return f"Erreur lors de l'appel à l'API Groq : {e}"
 
 def perform_full_scan(target: str) -> dict:

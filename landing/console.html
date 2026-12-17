@@ -99,6 +99,13 @@
                     <p id="summaryText" style="color: var(--text-main); line-height: 1.6; font-size: 1.1rem;"></p>
                 </div>
 
+                <!-- 🔍 Problèmes détectés (TOUJOURS VISIBLE pour les gratuits) -->
+                <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #ff4b4b;">
+                    <h3 style="color: white; margin-bottom: 15px;">🔍 Problèmes détectés</h3>
+                    <div id="problemsText" style="color: var(--text-main); line-height: 1.8;"></div>
+                </div>
+
+                <!-- Actions Prioritaires (floutées pour les gratuits) -->
                 <div class="glass-card" style="padding: 30px; margin-bottom: 20px; border-left: 4px solid #faa61a; position: relative; overflow: hidden;">
                     <h3 style="color: white; margin-bottom: 15px;">⚠️ Actions Prioritaires</h3>
                     <div id="actionsText" style="color: var(--text-main); line-height: 1.8;"></div>
@@ -145,6 +152,20 @@
         </div>
         <div class="footer-watermark"><h1>CERBERVS</h1></div>
     </footer>
+
+    <!-- Modale Limite Atteinte -->
+    <div id="limitModal" class="modal">
+        <div class="modal-content glass-card" style="max-width: 500px; text-align: center;">
+            <span class="close-modal" id="closeLimitModalBtn">&times;</span>
+            <div style="font-size: 3rem; margin-bottom: 15px;">🚧</div>
+            <h2 id="limitTitle" style="margin-bottom: 15px;">Limite atteinte</h2>
+            <p id="limitMessage" style="color: var(--text-muted); margin-bottom: 25px; line-height: 1.6;"></p>
+            <div style="display: flex; gap: 15px;">
+                <button id="limitCancelBtn" class="btn-secondary" style="flex: 1; padding: 12px;">Fermer</button>
+                <a href="index.html#pricing" class="btn-primary" style="flex: 1; padding: 12px; text-decoration: none; text-align: center;">Voir les offres</a>
+            </div>
+        </div>
+    </div>
 
     <script type="module" src="js/main.js"></script>
 </body>

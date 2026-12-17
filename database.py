@@ -1,8 +1,8 @@
 # ==========================================
 # STDLIB
 # ==========================================
-import sqlite3
 import secrets
+import sqlite3
 from datetime import datetime, timedelta
 
 DB_FILE = "cerberus_history.db"
@@ -130,7 +130,11 @@ def get_scan_report(scan_id, user_email):
 def count_user_scans(user_email):
     conn = sqlite3.connect(DB_FILE)
     cursor = conn.cursor()
-    cursor.execute("SELECT COUNT(*) FROM scans WHERE user_email = ?", (user_email,))
+    cursor.execute("""
+            SELECT COUNT(*) FROM scans 
+            WHERE user_email = ? 
+            AND date >= datetime('now', '-30 days')
+        """, (user_email,))
     count = cursor.fetchone()[0]
     conn.close()
     return count
