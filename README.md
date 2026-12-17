@@ -49,7 +49,7 @@ landing/
     ├── ui.js               # Menu, modales (dont showConfirm), navigation
     ├── scan.js             # Logique du scanner
     ├── dashboard.js        # Orchestrateur (40 lignes : nav + init)
-    ├── dashboard-overview.js  # KPIs, graphique, historique, modale rapport
+    ├── dashboard-overview.js  # KPIs, graphique, historique, benchmark, modale rapport
     ├── dashboard-assets.js    # Inventaire, fréquence, vérification
     └── main.js             # Point d'entrée (détection de page)
 ```
@@ -94,6 +94,7 @@ cerberus-scanner/
 ### 📊 Le Dashboard (Espace Client)
 - [x] Sidebar : Vue d'ensemble / Mes Sites / Historique / Paramètres
 - [x] **KPIs** : Score Actuel, Total Scans, Plan
+- [x] **Moyenne des PME** : comparatif affiché sous le score, avec explication au clic (calculé sur l'ensemble des scans anonymisés)
 - [x] **Graphique d'évolution** (Chart.js)
 - [x] **Historique des scans** (liste + modale de rapport)
 - [x] **Inventaire "Mes Sites"** : ajout / suppression de sites
@@ -142,9 +143,9 @@ cerberus-scanner/
 
 ### 🥈 Leviers de rétention
 
-- [ ] **Benchmark concurrentiel** ("Votre score 62 / Moyenne PME 78")
 - [ ] **Rapport PDF daté et signé**
 - [ ] **Webhook sortant générique**
+- [ ] **Inversion du blurring** : montrer tous les problèmes en gratuit, bloquer les solutions (recommandé par le persona PME)
 
 ### 🔮 Avant déploiement
 
@@ -153,6 +154,7 @@ cerberus-scanner/
 - [ ] **Déploiement staging** (Vercel + Render)
 - [ ] **Module Conformité RGPD / ISO 27001**
 - [ ] **Chiffrement au repos** des données clients
+- [ ] **Vérification DNS TXT** (alternative au fichier `cerbervs.txt`)
 
 ---
 
@@ -205,7 +207,7 @@ sqlite3 users.db "UPDATE users SET is_pro = 0 WHERE email = 'test@test.com';"
 
 ## 👤 Auteur
 
-**Payet** — Projet réalisé dans le cadre d'une formation MLOps (2025-2026)
+**Payet** — Projet réalisé dans le cadre d'une formation Ingénieur Security (2025-2026)
 
 - 🐙 GitHub : [@PayetDm](https://github.com/payetdm)
 
@@ -215,6 +217,16 @@ Ce projet est sous licence **MIT**. Voir le fichier [LICENSE](./LICENSE) pour pl
 
 ---
 
-**Dernière mise à jour** : Décembre 2026 — Refactor modulaire + Vérification de propriété + Fix freemium.
+**Dernière mise à jour** : Décembre 2026 — Vérification de propriété + Moyenne des PME (benchmark) + Refactor modulaire.
+
+---
+
+### 📝 Ce qui a changé dans cette version
+
+| Avant | Après |
+|---|---|
+| "Benchmark concurrentiel" dans roadmap | **"Moyenne des PME"** dans "Ce qui est fonctionnel" |
+| `dashboard-overview.js` = KPIs + graphique | `dashboard-overview.js` = KPIs + graphique + **benchmark** |
+| Pas de mention du tooltip benchmark | Ajout de la description "explication au clic" |
 
 ---
